@@ -1,4 +1,4 @@
-"""Agent-neutral Git lifecycle G0-G9: inspect, commit, verify, share, merge on command, cleanup."""
+"""Agent-neutral Git lifecycle G0-G9: inspect, commit, verify, share, merge on command, cleanup, release."""
 
 import argparse
 from datetime import datetime, timezone
@@ -639,8 +639,11 @@ def inspect(start: Path, remote_name: str | None = None, base_name: str | None =
             pr_error = str(error)
     report["pr"] = pr
     report["pr_evidence"] = "VERIFIED" if pr_error is None else f"NOT_VERIFIED: {pr_error}"
-    owned, others = pending_cleanup(root, remote, base, recent, provider.viewer()) if recent is not None else ([], [])
+    viewer = provider.viewer() if recent is not None else None
+    owned, others = pending_cleanup(root, remote, base, recent, viewer) if recent is not None else ([], [])
     report["pending_cleanup"], report["other_merged_remote_branches"] = owned, others
+    report["other_working_branches"] = other_working_branches(
+        root, remote, base, branch, recent, viewer)
     dirty = bool(status["staged"] or status["unstaged"] or status["untracked"])
     report["state"], report["next_step"] = derive_state(report, dirty, base_remote or base_local, root)
     return report
@@ -684,6 +687,87 @@ def pending_cleanup(root: Path, remote: str | None, base: str, recent: list[dict
     return sorted(owned, key=lambda item: item["branch"]), sorted(others, key=lambda item: item["branch"])
 
 
+def other_working_branches(root: Path, remote: str | None, base: str, branch: str | None,
+                           recent: list[dict] | None, viewer: str | None) -> list[dict]:
+    """D13: other own working branches that are not yet ``MERGED / CLEANED``.
+
+    Args:
+        root: Repository root.
+        remote/base: Remote and base branch.
+        branch: Current branch (never reported).
+        recent: Recent same-repository PRs, or ``None`` when gh evidence is unavailable
+            (then only local branches are judged).
+        viewer: Current gh login (ownership of remote-only branches).
+    Returns:
+        Items ``{"branch", "state", "pr", "where"}`` with state ``MERGED / CLEANUP_PENDING``
+        (merged, branch still present), ``BRANCH_SYNCED / MERGE_PENDING`` (own open PR),
+        ``MERGED / EXTRA_COMMITS`` or ``UNMERGED`` (a local branch with commits that are
+        not in the base and no open PR).
+    Side effects:
+        Read-only Git queries.
+    """
+    skip = {base, "HEAD", branch}
+    items: dict[str, dict] = {}
+    if recent is not None:
+        owned, _ = pending_cleanup(root, remote, base, recent, viewer)
+        for item in owned:
+            if item["branch"] not in skip:
+                items[item["branch"]] = {"branch": item["branch"], "state": CLEANUP_PENDING,
+                                         "pr": item["pr"], "where": item["where"]}
+    local = {}
+    for line in (git_out(root, "for-each-ref", "--format=%(refname:short) %(objectname)", "refs/heads") or "").splitlines():
+        name, _, oid = line.partition(" ")
+        if name not in skip:
+            local[name] = oid
+    newest: dict[str, dict] = {}
+    for pr in recent or []:
+        newest.setdefault(pr.get("headRefName"), pr)
+    for name, pr in newest.items():
+        if name in skip or name in items or pr.get("state") != "OPEN":
+            continue
+        author = (pr.get("author") or {}).get("login")
+        if name in local or (viewer is not None and author == viewer):
+            items[name] = {"branch": name, "state": MERGE_PENDING, "pr": pr["number"],
+                           "where": ["local"] if name in local else ["remote"]}
+    base_tip = rev(root, f"refs/remotes/{remote}/{base}") if remote else None
+    base_tip = base_tip or rev(root, f"refs/heads/{base}")
+    for name, oid in local.items():
+        if name in items or (base_tip and is_ancestor(root, oid, base_tip)):
+            continue
+        pr = newest.get(name)
+        state = MERGED_EXTRA if pr and pr.get("state") == "MERGED" else "UNMERGED"
+        items[name] = {"branch": name, "state": state, "pr": pr["number"] if pr else None, "where": ["local"]}
+    return sorted(items.values(), key=lambda item: item["branch"])
+
+
+def one_branch_gate(root: Path, remote: str | None, base: str, branch: str, step: str) -> list[str]:
+    """Refuse ``step`` while another own working branch is open (D13).
+
+    Returns:
+        Notes about missing evidence (gh unavailable: only local branches were judged).
+    Raises:
+        LifecycleError naming each open branch and how to close it; nothing is changed.
+    """
+    provider = GitHubProvider(root, remote)
+    recent, viewer, notes = None, None, []
+    if provider.available:
+        try:
+            recent, viewer = provider.recent_prs(), provider.viewer()
+        except LifecycleError as error:
+            notes.append(f"D13 checked local branches only (PR evidence NOT_VERIFIED: {error})")
+    else:
+        notes.append(f"D13 checked local branches only (PR evidence NOT_VERIFIED: {provider.reason})")
+    others = other_working_branches(root, remote, base, branch, recent, viewer)
+    if others:
+        listed = "; ".join(f"{item['branch']} ({item['state']}" + (f", PR #{item['pr']}" if item["pr"] else "")
+                           + ")" for item in others)
+        raise LifecycleError(
+            f"D13: one working branch per repository. Refusing {step} on {branch} while another branch is "
+            f"open: {listed}. Finish it first: merge its PR on the user's command and run cleanup "
+            f"(MERGED / CLEANED); an abandoned branch is deleted by the user. Nothing was changed.")
+    return notes
+
+
 def derive_state(report: dict, dirty: bool, base_tip: str | None, root: Path) -> tuple[str, str]:
     """Map the evidence to one lifecycle state and the single next action."""
     branch, head, base, pr = report["branch"], report["head"], report["base"], report["pr"]
@@ -696,6 +780,10 @@ def derive_state(report: dict, dirty: bool, base_tip: str | None, root: Path) ->
     if branch == base:
         local, remote = report["base_refs"]["local"], report["base_refs"]["remote_tracking"]
         if dirty:
+            if report.get("other_working_branches"):
+                names = ", ".join(item["branch"] for item in report["other_working_branches"])
+                return BASE_CHANGES, (f"Another working branch is open ({names}); finish it before starting a "
+                                      f"new one (D13). Never commit to {base}.")
             return BASE_CHANGES, f"Create a task branch (git switch -c <type>/<name>) before committing; never commit to {base}."
         if local and remote and not is_ancestor(root, local, remote):
             return BASE_COMMITS, (f"Local {base} has commits that are not on the remote; move them to a task "
@@ -830,6 +918,7 @@ def commit(start: Path, paths: list[str], message: str, staged_only: bool, base_
                              "(or record the remote default: git remote set-head <remote> --auto)")
     if not message.strip():
         raise LifecycleError("An explicit commit message is required")
+    gate_notes = one_branch_gate(root, remote, base, branch, "commit")
     task = set(safe_paths(root, paths))
     if not task:
         raise LifecycleError("At least one --path is required")
@@ -910,7 +999,7 @@ def commit(start: Path, paths: list[str], message: str, staged_only: bool, base_
                               "Commit created, but hooks or Git changed paths outside the task; review it",
                               {**report, "outcome": COMMIT_UNEXPECTED, "unexpected_paths": unexpected,
                                "changed_foreign_paths": changed_foreign})
-    return {**report, "foreign_preserved": True}
+    return {**report, "foreign_preserved": True, **({"notes": gate_notes} if gate_notes else {})}
 
 
 def local_result(root: Path, head: str) -> dict:
@@ -928,10 +1017,13 @@ def local_result(root: Path, head: str) -> dict:
         candidate = data.get("candidate") or {}
         if candidate.get("commit") != head or candidate.get("tree") != tree:
             continue
+        # Wynik szybkiego profilu pre-push (D12) nie zastępuje pełnego katalogu.
+        if data.get("profile") != "full":
+            continue
         if best is None or str(data.get("finished_at", "")) > str(best[1].get("finished_at", "")):
             best = (path, data)
     if best is None:
-        return {"status": NOT_VERIFIED, "reason": f"no runner result for candidate {head}"}
+        return {"status": NOT_VERIFIED, "reason": f"no full-profile runner result for candidate {head}"}
     path, data = best
     outcome = data.get("outcome")
     return {"status": outcome if outcome in ("PASS", "FAIL") else NOT_VERIFIED,
@@ -1017,6 +1109,7 @@ def share(start: Path, title: str | None, body_file: Path | None, draft: bool,
         raise LifecycleError("A named branch with at least one commit is required")
     if branch == base:
         raise LifecycleError(f"Refusing to share the base branch '{base}' directly; use a task branch and PR")
+    gate_notes = one_branch_gate(root, remote, base, branch, "share")
     provider = GitHubProvider(root, remote)
     prs, provider_error = None, provider.reason
     if provider.available:
@@ -1035,7 +1128,8 @@ def share(start: Path, title: str | None, body_file: Path | None, draft: bool,
     tip, error = remote_tip(root, remote, branch)
     if error:
         raise LifecycleError(f"Remote not reachable ({error}); nothing was pushed")
-    result = {"branch": branch, "head": head, "remote": remote, "base": base, "pushed": False}
+    result = {"branch": branch, "head": head, "remote": remote, "base": base, "pushed": False,
+              **({"notes": gate_notes} if gate_notes else {})}
     if tip != head:
         if tip and not (rev(root, tip) and is_ancestor(root, tip, head)):
             raise LifecycleError(f"{remote}/{branch} ({tip}) is not an ancestor of HEAD; "
@@ -1345,6 +1439,9 @@ def render(report: dict) -> str:
         lines.append(f"Interrupted step (verify actual state): {item}")
     for item in report["pending_cleanup"]:
         lines.append(f"Pending cleanup: {item['branch']} (PR #{item['pr']} merged; {', '.join(item['where'])})")
+    for item in report.get("other_working_branches", []):
+        lines.append(f"Open working branch (D13): {item['branch']} {item['state']}"
+                     + (f" PR #{item['pr']}" if item["pr"] else ""))
     for item in report.get("other_merged_remote_branches", []):
         lines.append(f"Info: merged remote branch {item['branch']} (PR #{item['pr']} by {item['author']}) "
                      "belongs to someone else; not cleaned automatically")
@@ -1363,6 +1460,8 @@ def exit_code(command: str, result: dict) -> int:
         return EXIT_OK if result.get("state") == MERGE_PENDING else EXIT_INCOMPLETE
     if command == "cleanup":
         return EXIT_OK if result.get("state") == CLEANED else EXIT_INCOMPLETE
+    if command == "release":
+        return EXIT_OK if result.get("state") in ("RELEASED", "RELEASE_READY") else EXIT_INCOMPLETE
     return EXIT_OK
 
 
@@ -1410,6 +1509,15 @@ def main(argv: list[str] | None = None) -> int:
     item.add_argument("--pr", type=int)
     item.add_argument("--base")
     item.add_argument("--remote")
+    item = sub.add_parser("release", help="G9: semver tag and GitHub release of the verified base tip")
+    group = item.add_mutually_exclusive_group(required=True)
+    group.add_argument("--version", help="explicit MAJOR.MINOR.PATCH[-pre]; required for the first tag")
+    group.add_argument("--bump", choices=("major", "minor", "patch"))
+    item.add_argument("--notes-file", type=Path, help="default: commits since the previous tag")
+    item.add_argument("--dry-run", action="store_true", help="check and print the plan; write nothing")
+    item.add_argument("--mode", choices=("local", "github"))
+    item.add_argument("--base")
+    item.add_argument("--remote")
     args = parser.parse_args(argv)
     if sys.version_info < (3, 13):
         parser.error("Python 3.13+ is required")
@@ -1433,6 +1541,14 @@ def main(argv: list[str] | None = None) -> int:
             result = share(args.root, args.title, args.body_file, args.draft, args.base, args.remote)
         elif args.command == "merge":
             result = merge(args.root, args.pr, args.expect_head, args.method, args.mode, args.expect_base)
+        elif args.command == "release":
+            # Osobny moduł (G9 release); import leniwy, bo git_release importuje ten moduł.
+            # Przy uruchomieniu jako skrypt ten moduł to __main__: git_release musi używać
+            # tych samych klas wyjątków, inaczej odmowa nie zostałaby rozpoznana poniżej.
+            import git_release
+            git_release.gl = sys.modules[__name__]
+            result = git_release.release(args.root, args.version, args.bump, args.notes_file, args.dry_run, args.mode,
+                             args.base, args.remote)
         else:
             result = cleanup(args.root, args.branch, args.pr, args.base, args.remote)
     except IncompleteError as error:

@@ -12,7 +12,9 @@ continuity ([session-continuity.md](docs/ai/session-continuity.md): start contex
 documentation map, per-session records), with the D17 working-directory gate
 (`scripts/ai/workdir.py`; move checklist in [wsl-ext4-migration.md](docs/ai/wsl-ext4-migration.md)). The Q02 hook standard (D18: absolute hook paths, `AI_PYTHON`, fail-closed `onFailure`; D26: anchored path rules) is checked by `scripts/ai/hook_check.py`, see [hooks.md](docs/ai/hooks.md). The P08 Git lifecycle G0-G9
 ([git-lifecycle.md](docs/ai/git-lifecycle.md): inspect, commit task paths, verify,
-share, merge on the user's command, evidence-based cleanup) is in progress.
+share, merge on the user's command, evidence-based cleanup) is in progress; P08b added
+the G9 release (`scripts/ai/git_release.py`), one working branch per repository (D13)
+and the D14 guard for template-delivered files (`scripts/ai/template_guard.py`).
 The 55-step workflow inventory is the static P05 record of the upstream
 workflows at that time; it is not re-derived from current workflow files.
 
@@ -38,6 +40,8 @@ python template-core/scripts/ai/workdir.py --root .
 python template-core/scripts/ai/hook_check.py --root . settings
 python template-core/scripts/ai/hook_check.py version
 python template-core/scripts/ai/git_lifecycle.py --root . inspect --fetch
+python template-core/scripts/ai/git_lifecycle.py --root . release --version 1.0.0 --dry-run
+python template-core/scripts/ai/template_guard.py --root . status
 python template-core/scripts/ai/runner.py --repository . --candidate FULL_SHA --base FULL_SHA --catalog template-core/templates/ai/checks/contract.json --output .ai-runtime/results/full.json
 python template-core/scripts/ai/readiness.py profile.json
 python template-core/scripts/ai/readiness.py profile.json --evidence evidence.json

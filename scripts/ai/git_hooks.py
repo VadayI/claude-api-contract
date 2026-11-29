@@ -1,6 +1,7 @@
 """Index-bound commit guards and per-ref exact-candidate push verification."""
 
 import argparse
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -8,6 +9,19 @@ import sys
 import uuid
 
 HEX_OID = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?\Z")
+# D12: pre-push uruchamia szybki podzbiór katalogu; pełny katalog tylko na wyraźne
+# polecenie użytkownika (AI_PREPUSH_PROFILE=full) albo bezpośrednio przez runner.py.
+FAST_CHECKS = (
+    "contract.production-drift",
+    "contract.adapter-drift",
+    "contract.local-core-drift",
+    "contract.no-bare-todo",
+    "contract.oasdiff-ignore-adr",
+    "contract.changelog-unreleased",
+    "contract.readme-version",
+)
+PROFILE_ENV = "AI_PREPUSH_PROFILE"
+RELEASE_ENV = "AI_RELEASE_TAG"
 TODO = re.compile(r"\b(?:TODO|FIXME)\b")
 
 
@@ -139,25 +153,67 @@ def creation_base(root: Path, remote: str, candidate: str) -> str:
     return base
 
 
+def push_profile() -> str:
+    """Return ``fast`` (default) or ``full`` from ``AI_PREPUSH_PROFILE``.
+
+    Raises: ValueError for any other value, so a typo never silently skips checks.
+    """
+    value = os.environ.get(PROFILE_ENV, "fast").strip().lower() or "fast"
+    if value not in ("fast", "full"):
+        raise ValueError(f"{PROFILE_ENV} must be fast or full, not {value!r}")
+    return value
+
+
+def assert_release_tag(root: Path, remote: str, local_ref: str, remote_ref: str, remote_oid: str) -> None:
+    """Allow a tag push only from the release procedure (G9).
+
+    Args: root is the repository; remote is the push remote; refs/OIDs come from Git stdin.
+    Returns: None when the tag is new, named by ``AI_RELEASE_TAG`` and points at
+        the remote main tip.
+    Raises: ValueError otherwise; Git errors propagate.
+    Side effects: Read-only ls-remote and local Git reads.
+    """
+    tag = remote_ref.removeprefix("refs/tags/")
+    if (os.environ.get(RELEASE_ENV) != tag or local_ref != remote_ref
+            or remote_oid != "0" * len(remote_oid)):
+        raise ValueError("Tag push requires the separate release procedure (git_lifecycle.py release)")
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", remote):
+        raise ValueError("Pre-push remote must be a configured name")
+    commit = git(root, "rev-parse", "--verify", f"{local_ref}^{{commit}}").decode("ascii").strip()
+    response = git(root, "ls-remote", "--exit-code", remote, "refs/heads/main").decode("ascii").split()
+    if len(response) != 2 or response[0] != commit:
+        raise ValueError(f"Release tag {tag} must point at the remote main tip")
+
+
 def pre_push(root: Path, updates: list[tuple[str, str, str, str]], remote: str) -> int:
     """Verify each nondeleted branch candidate with the shared exact runner.
 
     Args: root is the local repository; updates are parsed Git stdin records;
         remote is the configured Git remote name provided by pre-push.
     Returns: 0 only if every branch candidate passes; otherwise 1 or 2.
-    Raises: ValueError for tags, missing creation base or mismatched local ref;
+    Raises: ValueError for a tag outside the release procedure, missing creation
+        base, mismatched local ref or an invalid profile;
         Git/process errors propagate to CLI exit two.
     Side effects: Runner creates ignored local evidence and may access the
         declared external network; no Git ref/index, DB, release, or push writes.
     Business rule: Zero local OID is deletion; new branches use a verified
-        remote-main merge-base so all branch commits are included. Tags use a
-        separate explicit release procedure. Hooks remain locally bypassable.
+        remote-main merge-base so all branch commits are included. Tags pass only
+        from the release procedure (``AI_RELEASE_TAG``, new tag at the remote main
+        tip). Branches run the fast check subset unless ``AI_PREPUSH_PROFILE=full``
+        (D12); a fast result never stands in for full evidence. Hooks remain
+        locally bypassable.
     """
+    full = push_profile() == "full"
+    branches = [item for item in updates if item[1] != "0" * len(item[1]) and not item[2].startswith("refs/tags/")]
+    if branches:
+        print(f"[pre-push] {'full catalog' if full else f'fast profile ({len(FAST_CHECKS)} checks, D12)'}; "
+              f"full run on request: {PROFILE_ENV}=full git push, or scripts/ai/runner.py", file=sys.stderr)
     for local_ref, local_oid, remote_ref, remote_oid in updates:
         if local_oid == "0" * len(local_oid):
             continue
         if remote_ref.startswith("refs/tags/") or local_ref.startswith("refs/tags/"):
-            raise ValueError("Tag push requires the separate release procedure")
+            assert_release_tag(root, remote, local_ref, remote_ref, remote_oid)
+            continue
         if not remote_ref.startswith("refs/heads/"):
             raise ValueError(f"Unsupported push destination: {remote_ref}")
         observed = git(root, "rev-parse", "--verify", local_ref + "^{commit}").decode("ascii").strip()
@@ -172,6 +228,7 @@ def pre_push(root: Path, updates: list[tuple[str, str, str, str]], remote: str) 
         command = [sys.executable, str(root / "scripts/ai/runner.py"), "--repository", str(root),
                    "--candidate", local_oid, "--base", base, "--event", "push", "--network", "allowed",
                    "--catalog", str(root / "templates/ai/checks/contract.json"), "--output", str(output)]
+        command += [] if full else [item for check in FAST_CHECKS for item in ("--only", check)]
         result = subprocess.run(command, cwd=root, check=False)
         if result.returncode:
             print(f"[pre-push] exact checks failed for {remote_ref}: {output}", file=sys.stderr)

@@ -25,8 +25,8 @@ SLUG = "fixture/app"
 URL = f"https://github.com/{SLUG}.git"
 
 
-class GitLifecycleTests(unittest.TestCase):
-    """Real Git state transitions against a bare remote and an offline gh stand-in."""
+class LifecycleFixture(unittest.TestCase):
+    """Disposable repository, bare remote and fake gh state shared by lifecycle fixtures."""
 
     def setUp(self):
         """Create a bare remote with main, a clone on a task branch and fake gh state."""
@@ -133,6 +133,10 @@ class GitLifecycleTests(unittest.TestCase):
                         f"--{method}", "--match-head-commit", self.run_git(self.bare, "rev-parse", branch)],
                        check=True, capture_output=True, text=True)
 
+
+class GitLifecycleTests(LifecycleFixture):
+    """Real Git state transitions against a bare remote and an offline gh stand-in."""
+
     # --- G0/G1 ------------------------------------------------------------------
     def test_inspect_reports_state_without_changing_work(self):
         """Inspect is read-only: foreign partial staging, untracked files and stash survive."""
@@ -229,11 +233,11 @@ class GitLifecycleTests(unittest.TestCase):
         folder.mkdir(parents=True)
         tree = self.git("rev-parse", "HEAD^{tree}")
         (folder / "old.json").write_text(json.dumps({"candidate": {"commit": "0" * 40, "tree": tree},
-                                                     "outcome": "PASS", "finished_at": "2"}), encoding="utf-8")
+                                                     "outcome": "PASS", "finished_at": "2", "profile": "full"}), encoding="utf-8")
         self.assertEqual(gl.verify(self.repo, "local")["status"], "NOT_VERIFIED")
         (folder / "new.json").write_text(json.dumps({"candidate": {"commit": head, "tree": tree},
                                                      "base": {"commit": self.head("main")},
-                                                     "outcome": "FAIL", "finished_at": "1"}), encoding="utf-8")
+                                                     "outcome": "FAIL", "finished_at": "1", "profile": "full"}), encoding="utf-8")
         self.assertEqual(gl.verify(self.repo, "local")["status"], "FAIL")
         with self.assertRaisesRegex(gl.LifecycleError, "CI mode unknown"):
             gl.verify(self.repo, None)
@@ -446,7 +450,7 @@ class GitLifecycleTests(unittest.TestCase):
         folder.mkdir(parents=True)
         tree = self.git("rev-parse", "HEAD^{tree}")
         result = {"candidate": {"commit": head, "tree": tree}, "base": {"commit": "0" * 40},
-                  "outcome": "PASS", "finished_at": "1"}
+                  "outcome": "PASS", "finished_at": "1", "profile": "full"}
         (folder / "r.json").write_text(json.dumps(result), encoding="utf-8")
         with self.assertRaisesRegex(gl.LifecycleError, "merge base"):
             gl.merge(self.repo, number, head, None, "local")

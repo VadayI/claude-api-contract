@@ -1,4 +1,4 @@
-# Git lifecycle G0-G9 (P08)
+# Git lifecycle G0-G9 (P08, P08b)
 
 `scripts/ai/git_lifecycle.py` is the shared, agent-neutral implementation of the
 session finalization state machine. Claude wrap-up, Codex skills and a person at
@@ -20,16 +20,18 @@ python scripts/ai/git_lifecycle.py share --title "..." --body-file pr.md [--draf
 python scripts/ai/git_lifecycle.py merge --pr N --expect-head FULL_SHA  # G7, user command only
 python scripts/ai/git_lifecycle.py cleanup [--branch B]        # G8
 python scripts/ai/git_lifecycle.py report                      # G9
+python scripts/ai/git_lifecycle.py release --version 1.0.0 [--dry-run]  # G9 release, user command only
+python scripts/ai/git_lifecycle.py release --bump minor|patch|major [--notes-file notes.md]
 ```
 
 `--json` (before the subcommand) prints machine-readable output. Exit codes:
 
 | Code | Meaning |
 |---|---|
-| 0 | Step completed (or nothing to do): COMMITTED/NO_CHANGES, MERGE_PENDING, merged, CLEANED, verify PASS; `inspect`/`report` always |
+| 0 | Step completed (or nothing to do): COMMITTED/NO_CHANGES, MERGE_PENDING, merged, CLEANED, verify PASS, RELEASED, RELEASE_READY (dry run); `inspect`/`report` always |
 | 1 | Refused: a precondition failed and this step changed nothing; also verify FAIL |
 | 2 | Usage or environment error |
-| 3 | Incomplete or not verified: the result names the state (for example `COMMITTED_WITH_UNEXPECTED_CHANGES`, `MERGE_NOT_CONFIRMED`, `PUSH_NOT_CONFIRMED`, `BRANCH_SYNCED / PR_NOT_VERIFIED`, `MERGED / CLEANUP_PENDING`, verify PENDING/NONE/NOT_VERIFIED); some actions may have happened |
+| 3 | Incomplete or not verified: the result names the state (for example `COMMITTED_WITH_UNEXPECTED_CHANGES`, `MERGE_NOT_CONFIRMED`, `PUSH_NOT_CONFIRMED`, `BRANCH_SYNCED / PR_NOT_VERIFIED`, `MERGED / CLEANUP_PENDING`, verify PENDING/NONE/NOT_VERIFIED, `TAG_NOT_CONFIRMED`, `TAGGED / RELEASE_NOT_VERIFIED`); some actions may have happened |
 
 ## Steps
 
@@ -39,12 +41,27 @@ python scripts/ai/git_lifecycle.py report                      # G9
 | G1 reconcile | `inspect --fetch` | `git fetch --prune` updates remote-tracking refs only. Divergence is reported (`DIVERGED`, `BEHIND_REMOTE`, `LOCAL_COMMITS_ON_BASE`); there is no pull, rebase or reset. |
 | G2 prepare | procedure | Session record, HANDOFF and docs are written by the calling procedure (`docs/ai/session-continuity.md`); format only task-owned files. |
 | G3 commit | `commit --path ...` | Literal paths (`:(literal)` pathspecs; hooks keep their own globs); a directory covers the changed files below it. Default mode commits the working-tree content of task paths that have **no staged changes** (`git commit --only` with a NUL pathspec file), so other staged entries stay staged. A task path with staged changes (hunks, mode-only change, `rm --cached`) needs `--staged`, which commits the index and refuses if it holds non-task paths. Half of a rename is refused. No commit on the base branch or with an undetermined base, no empty commit, no blanket staging. Hooks run; a failed commit unstages the new files it added. Afterwards the committed paths and a raw-byte digest snapshot of every foreign path (no Git filters) are compared: a hook that added or changed other paths yields exit 3 `COMMITTED_WITH_UNEXPECTED_CHANGES` with the paths. |
-| G4 verify | `verify` | Local mode: the newest runner result whose candidate commit **and** tree equal HEAD. GitHub mode: required checks of the open PR whose head equals HEAD. PASS only when every reported required check passed; skipped, neutral or unknown results are `NOT_VERIFIED`; missing evidence is never PASS. |
+| G4 verify | `verify` | Local mode: the newest **full-profile** runner result whose candidate commit **and** tree equal HEAD (a fast pre-push result, `profile: fast`, never counts — D12). GitHub mode: required checks of the open PR whose head equals HEAD. PASS only when every reported required check passed; skipped, neutral or unknown results are `NOT_VERIFIED`; missing evidence is never PASS. |
 | G5 share | `share` | Push without force (the remote branch must be an ancestor of HEAD), confirmed with `ls-remote`. One open same-repository PR per branch (fork PRs with the same branch name are ignored): created with `--title`/`--body-file`, updated otherwise. A branch already merged in a PR is not pushed again (no duplicate PR after a squash merge and head-branch deletion); a deleted upstream with unavailable PR evidence is not pushed either. gh failure after a successful push is `BRANCH_SYNCED / PR_NOT_VERIFIED`. |
 | G6 await | report | `BRANCH_SYNCED / MERGE_PENDING`: the branch is needed by its PR and is kept. |
 | G7 merge | `merge --pr N --expect-head SHA` | Only on the user's explicit command (D01). Fetches, then re-reads the PR: same repository, open, not draft, head equals the approved full SHA, expected base; checks PASS for that head (GitHub required checks, or in local mode a runner result whose base is the current merge base); merge state CLEAN, HAS_HOOKS or UNSTABLE (non-required checks only; BEHIND, BLOCKED, DIRTY and DRAFT are refused). CI mode and merge method are read from the **base branch's** `project.json`, not from the branch being merged. `gh pr merge --match-head-commit`; never `--admin`. An unconfirmed outcome is `MERGE_NOT_CONFIRMED` (exit 3); run `inspect` before retrying. |
 | G8 cleanup | `cleanup` | Requires a MERGED same-repository PR and proof that its head is in the base: ancestry (merge commit, fast-forward), the PR merge commit being in the base and containing the head (squash, rebase), or `merge-tree` producing the unchanged base tree. Refused while other open PRs target the branch. A branch with commits after the PR head is kept (a local branch behind the PR head, e.g. after a GitHub update-branch, is fine). A clean current worktree switches to the base and the base is only fast-forwarded, both with `--no-overwrite-ignore`; linked worktrees are removed without `--force` and only when they have no ignored files (`.env`, local databases, runner results) and are not locked; others are reported. The local branch is deleted with `update-ref -d` at its observed tip; the remote branch only when its tip is the PR head, with `--force-with-lease` bound to that tip, so a concurrent push is never lost. Stash, other branches and locks are never touched. Already cleaned branches report `MERGED / CLEANED` again. |
 | G9 report | `report` | Final state with the exact pending step, e.g. `MERGED / CLEANUP_PENDING: worktree ... kept`. `MERGED / CLEANED` only after the actions were confirmed. |
+| G9 release | `release` | Only on the user's explicit command (`scripts/ai/git_release.py`). Refuses unless the current branch is the base, the tree has no tracked changes, the local base equals the remote tip (after fetch) and the tip's checks PASS: GitHub mode — required checks of the merged PR whose merge commit is the tip, else the tip's check runs/statuses (skipped and neutral runs ignored; pending, failed or none is refused); local mode — a full-profile runner result for the tip. The version is semver above the latest remote `vX.Y.Z` tag (`--bump` from it; the first tag needs `--version`). Notes: first-parent commits since the previous tag grouped into Features/Fixes/Other changes (merged PR titles when gh knows them), or `--notes-file`. `--dry-run` stops before writing. Writes: annotated tag, `git push` of that tag without force with `AI_RELEASE_TAG` (pre-push accepts a tag only then, and only at the remote main tip), `ls-remote` confirmation, `gh release create --verify-tag`. A tag already on the remote at the tip is reused and an existing release reported; a tag at another commit is refused. |
+
+## One working branch (D13)
+
+`commit` (G3) and `share` (G5) refuse — exit 1, nothing changed — while another own
+branch of the repository is open: `MERGED / CLEANUP_PENDING` (merged, branch still
+present locally or as own remote branch), `BRANCH_SYNCED / MERGE_PENDING` (own open PR:
+local branch or PR author = gh user), `MERGED / EXTRA_COMMITS`, or `UNMERGED` (a local
+branch with commits that are not in the base and no open PR). The message lists the
+branches and the way out: merge on the user's command and `cleanup`; an abandoned
+branch is deleted by the user. Branches without own commits and teammates' remote
+branches never block. Without gh evidence only local branches are judged and the
+result carries a note. `inspect` lists them under `other_working_branches`. The
+scripts do not create branches; on the base branch with changes and an open branch,
+the next step says to finish that branch first.
 
 ## States
 
@@ -87,6 +104,15 @@ optional `git.merge_method` (`merge`, `squash`, `rebase`; default `merge`, which
 keeps stacked branches mergeable). `AI_GH` may hold a JSON argv list replacing
 `gh` (used by fixtures).
 
+## Pre-push profile (D12)
+
+Pre-push runs the exact runner with a fast subset of the stack's catalog
+(`--only`, result `profile: fast`): drift, policy and other short checks. The full
+catalog runs only when the user asks — `AI_PREPUSH_PROFILE=full git push`, or
+`scripts/ai/runner.py` directly — so in local CI mode the full evidence that
+`verify` and `merge` need comes from that explicit run. Any other value of the
+variable is an error, never a silent skip.
+
 ## Evidence and limits
 
 `template-core/tests/test_git_lifecycle.py` covers the section 10 fixture matrix
@@ -105,8 +131,14 @@ target the task branch, draft, base mismatch, local-mode evidence bound to
 the merge base, new base (BEHIND), base branch states, a remote whose default
 branch is not `main` without `origin/HEAD`, repeated steps, branch without
 remote, locks and in-progress operations. An independent review found the
-initial defects that these fixtures now pin.
+initial defects that these fixtures now pin. `tests/test_git_release.py` (P08b)
+adds D13 (open PR, cleanup pending, unmerged local branch offline, branches that do
+not block) and the G9 release (dry run, first tag, idempotent repeat, bump and notes
+since the previous tag, refusals that write nothing, commit check runs, release
+retry after a failed `gh release create`, local-mode full-profile evidence, CLI run
+as a script).
 
-Not yet verified: native Windows execution, a real GitHub lifecycle through
+Not yet verified: native Windows execution, a real GitHub release and the
+GitHub commit check-run format through this CLI, a real GitHub lifecycle through
 this CLI (gh output formats are assumed from gh's documented JSON fields), and
 consumer entry points (Django/React wrap-up) — see the P08 status.

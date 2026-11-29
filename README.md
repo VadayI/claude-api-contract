@@ -16,7 +16,8 @@ bypass.
 
 Git hooks use `AI_PYTHON` when set, otherwise `python`, and require Python 3.13+.
 `pre-commit` examines staged bytes; `pre-push` checks each branch ref against an
-exact base. New branches require a current local tracking ref matching remote
+exact base with the fast check subset (D12; `AI_PREPUSH_PROFILE=full` runs the
+whole catalog) and accepts a tag only from `git_lifecycle.py release`. New branches require a current local tracking ref matching remote
 `main`; an unknown baseline stops the push. npm prepare preserves an existing
 foreign `core.hooksPath` and reports that manual chaining is needed. Hooks can
 be bypassed locally, so reviewed candidate results and remote policy remain

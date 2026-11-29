@@ -1261,6 +1261,37 @@ def validate_result_semantics(document: dict[str, object], allow_mandatory_na: b
         raise ValueError("Result outcome or timestamps are inconsistent")
 
 
+FAST_PROFILE = "fast"
+
+
+def select_checks(catalog: dict, only: list[str] | None) -> list[dict]:
+    """Return the catalog checks to run: all, or the named subset (D12 fast profile).
+
+    Args:
+        catalog: Validated catalog.
+        only: Check IDs to run, or ``None`` for the whole catalog.
+    Returns:
+        Checks in catalog order.
+    Raises:
+        ValueError for an unknown ID or a selected check whose dependency is not selected.
+    Business rule: A subset result is labelled ``profile: fast`` and never stands in
+        for the full catalog (lifecycle verify/merge require ``full``).
+    """
+    if only is None:
+        return list(catalog["checks"])
+    wanted = set(only)
+    known = {str(item["id"]) for item in catalog["checks"]}
+    unknown = sorted(wanted - known)
+    if unknown or not wanted:
+        raise ValueError(f"Unknown or empty check selection: {', '.join(unknown) or '-'}")
+    selected = [item for item in catalog["checks"] if item["id"] in wanted]
+    for item in selected:
+        missing = sorted(set(item["dependencies"]) - wanted)
+        if missing:
+            raise ValueError(f"Check {item['id']} depends on unselected {', '.join(missing)}")
+    return selected
+
+
 def run(
     repository: Path,
     candidate: str,
@@ -1269,6 +1300,7 @@ def run(
     output: Path,
     event: str = "manual",
     network: str = "disabled",
+    only: list[str] | None = None,
 ) -> tuple[dict[str, object], int]:
     """Verify one exact candidate in isolation and write a bound machine result.
 
@@ -1280,6 +1312,7 @@ def run(
         output: Explicit result JSON path; evidence is written beside it.
         event: Explicit trigger kind used by typed applicability predicates.
         network: Explicit provisioning policy; disabled is the safe default.
+        only: Optional check IDs (D12 fast pre-push); the result is ``profile: fast``.
 
     Returns:
         Tuple of result document and process code: 0 success, 1 failed mandatory
@@ -1300,6 +1333,7 @@ def run(
         raise ValueError("base must be an ancestor of candidate")
     catalog_bytes = catalog_path.read_bytes()
     catalog = validate_catalog(json.loads(catalog_bytes))
+    selected = select_checks(catalog, only)
     if catalog["schema_version"] == 2:
         if event not in catalog["run_context"]["events"]:
             raise ValueError("Event is not permitted by catalog")
@@ -1340,7 +1374,7 @@ def run(
         }
         checks = []
         completed: dict[str, dict[str, object]] = {}
-        for item in catalog["checks"]:
+        for item in selected:
             with tempfile.TemporaryDirectory(prefix="ai-candidate-check-") as directory:
                 check_export = Path(directory) / "candidate"
                 base_export = Path(directory) / "base"
@@ -1371,7 +1405,7 @@ def run(
             },
             "candidate": {"commit": candidate, "tree": candidate_tree},
             "base": {"commit": base, "tree": base_tree},
-            "profile": catalog["profile"],
+            "profile": catalog["profile"] if only is None else FAST_PROFILE,
             "catalog_id": catalog["catalog_id"],
             "run_context": context,
             "digests": digests,
@@ -1412,13 +1446,15 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--event", choices=("pull_request", "push", "manual", "schedule"), default="manual")
     parser.add_argument("--network", choices=("disabled", "allowed"), default="disabled")
+    parser.add_argument("--only", action="append", metavar="CHECK_ID",
+                        help="run only these checks; the result is profile 'fast', never full evidence")
     args = parser.parse_args()
     if sys.version_info < (3, 13):
         parser.error("Python 3.13+ is required")
     try:
         document, code = run(
             args.repository, args.candidate, args.base, args.catalog, args.output,
-            event=args.event, network=args.network,
+            event=args.event, network=args.network, only=args.only,
         )
         print(json.dumps({"outcome": document["outcome"], "result": str(args.output)}))
         return code

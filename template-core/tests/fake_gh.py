@@ -2,7 +2,8 @@
 
 State lives in the JSON file named by ``FAKE_GH_STATE``:
 ``{"repos": {"owner/name": {"bare": path, "next": 1, "prs": {}, "checks": {}}},
-"offline": false}``. PR heads of open PRs follow the bare remote branch tip, as
+"offline": false}``; optional ``commit_checks`` (``{sha: {name: conclusion}}``) and
+``releases`` (``{tag: {...}}``) serve the G9 release fixtures. PR heads of open PRs follow the bare remote branch tip, as
 on GitHub. Merges are performed for real in a temporary clone of the bare remote.
 """
 
@@ -109,8 +110,44 @@ def main() -> int:
     if args[:2] == ["api", "user"]:
         print(json.dumps({"login": state.get("viewer", "fixture")}))
         return 0
+    if args[0] == "api" and args[1].startswith("repos/"):
+        # repos/<owner>/<name>/commits/<sha>/(check-runs|status)
+        parts = args[1].split("?")[0].split("/")
+        repo = state["repos"][f"{parts[1]}/{parts[2]}"]
+        runs = repo.get("commit_checks", {}).get(parts[4], {})
+        if parts[5] == "check-runs":
+            print(json.dumps({"total_count": len(runs), "check_runs": [
+                {"name": name, "status": "in_progress" if value == "pending" else "completed",
+                 "conclusion": None if value == "pending" else value} for name, value in runs.items()]}))
+        else:
+            print(json.dumps({"state": "pending", "statuses": []}))
+        return 0
     repo_name = arg(args, "--repo")
     repo = state["repos"][repo_name]
+    if args[0] == "release":
+        tag = args[2]
+        releases = repo.setdefault("releases", {})
+        if args[1] == "view":
+            if tag not in releases:
+                print("release not found", file=sys.stderr)
+                return 1
+            print(json.dumps({"tagName": tag, "url": releases[tag]["url"]}))
+            return 0
+        if args[1] == "create":
+            if state.get("release_create_fails"):
+                print("HTTP 502: release service unavailable", file=sys.stderr)
+                return 1
+            if "--verify-tag" in args and subprocess.run(
+                    ["git", "-C", repo["bare"], "rev-parse", "--verify", "--quiet", f"refs/tags/{tag}"],
+                    capture_output=True).returncode != 0:
+                print(f"tag {tag} doesn't exist in the repo", file=sys.stderr)
+                return 1
+            notes = Path(arg(args, "--notes-file")).read_text(encoding="utf-8")
+            releases[tag] = {"url": f"https://github.com/{repo_name}/releases/tag/{tag}",
+                             "title": arg(args, "--title"), "notes": notes}
+            save(state)
+            print(releases[tag]["url"])
+            return 0
     command = args[:2]
     if command == ["pr", "list"]:
         prs = [refresh(repo, pr) for pr in repo["prs"].values()]

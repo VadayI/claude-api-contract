@@ -379,6 +379,21 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual((code, document["outcome"]), (1, "FAIL"))
         self.assertEqual([item["status"] for item in document["checks"]], ["FAIL", "NOT_VERIFIED", "NOT_APPLICABLE"])
 
+    def test_only_runs_a_labelled_fast_subset(self):
+        """D12: --only runs the named checks in catalog order; the result is profile fast."""
+        fail = self.check("fixture.fail", ["{python}", "-c", "raise SystemExit(7)"])
+        ok = self.check("fixture.ok", ["{python}", "-c", "pass"])
+        catalog = self.catalog([fail, ok])
+        document, code = runner.run(self.repo, self.candidate, self.candidate, catalog, self.output,
+                                    only=["fixture.ok"])
+        self.assertEqual((code, document["outcome"], document["profile"]), (0, "PASS", "fast"))
+        self.assertEqual([item["id"] for item in document["checks"]], ["fixture.ok"])
+        with self.assertRaisesRegex(ValueError, "Unknown or empty check selection: fixture.absent"):
+            runner.select_checks(json.loads(catalog.read_text(encoding="utf-8")), ["fixture.absent"])
+        dependent = self.check("fixture.dependent", ["{python}", "-c", "pass"], dependencies=["fixture.ok"])
+        with self.assertRaisesRegex(ValueError, "depends on unselected fixture.ok"):
+            runner.select_checks({"checks": [ok, dependent]}, ["fixture.dependent"])
+
     def test_abbreviated_or_nonancestor_revision_is_rejected(self):
         """Reject abbreviated candidates and an exact base outside ancestry.
 
