@@ -18,10 +18,12 @@ guard is inactive when the ``origin`` remote is one of the repositories listed i
 ``templates/ai/template-sources.json``. A derived project (another origin, or none
 yet) is protected. Local decisions go to ``docs/decisions/``.
 
-``--hook`` is a Claude Code ``PreToolUse`` hook: exit 0 allows, exit 2 blocks with a
-reason on stderr. Like the other guards it recognises ``Write``/``Edit``/
-``NotebookEdit`` paths and ``apply_patch`` file headers in ``Bash``/``PowerShell``;
-arbitrary shell writes are out of a hook's reach by design (docs/ai/hooks.md).
+``--hook`` is a ``PreToolUse`` hook for Claude Code (exit 0 allows, exit 2 blocks
+with a reason on stderr) and, with ``--runtime codex``, for Codex CLI (a JSON
+decision on stdout, exit 0; see ``hook_output.py``). Like the other guards it
+recognises ``Write``/``Edit``/``NotebookEdit`` paths, the Codex ``apply_patch`` tool
+and ``apply_patch`` file headers in ``Bash``/``PowerShell``; arbitrary shell writes
+are out of a hook's reach by design (docs/ai/hooks.md).
 Template updates run through the delivery scripts (``core_sync.py``, installers),
 which are not tool edits and are therefore not blocked.
 """
@@ -36,6 +38,8 @@ import re
 import subprocess
 import sys
 
+from hook_output import add_runtime_argument, block, event_name, read_payload
+
 MANIFESTS = (
     "docs/ai/production-manifest.json",
     "templates/ai/instruction-delivery.json",
@@ -46,6 +50,8 @@ SOURCES = "templates/ai/template-sources.json"
 LOCAL_DECISIONS = "docs/decisions/"
 EDIT_TOOLS = frozenset({"Write", "Edit", "NotebookEdit"})
 SHELL_TOOLS = frozenset({"Bash", "PowerShell"})
+# Codex: osobne narzędzie, patch w tool_input.command (D19).
+PATCH_TOOLS = frozenset({"apply_patch"})
 PATH_KEYS = ("file_path", "notebook_path")
 PATCH_LINE = re.compile(r"^\*\*\* (?:Add File|Delete File|Update File|Move to): (.+)$")
 REMOTE = re.compile(r"^(?:[a-z+]+://)?(?:[^@/]+@)?([^/:]+)[/:](.+?)(?:\.git)?/?$", re.IGNORECASE)
@@ -156,6 +162,11 @@ def edited_paths(payload: dict) -> list[str]:
         if not paths:
             raise GuardError(f"{name} payload has no file path")
         return paths
+    if name in PATCH_TOOLS:
+        command = tool_input.get("command")
+        if not isinstance(command, str):
+            raise GuardError(f"{name} payload has no patch")
+        return patch_paths(command)
     if name in SHELL_TOOLS:
         command = tool_input.get("command")
         if not isinstance(command, str):
@@ -191,23 +202,28 @@ def decide(root: Path, payload: dict) -> tuple[bool, str]:
                    "template itself in its own repository and update this project from it.")
 
 
-def hook(root: Path) -> int:
-    """PreToolUse entry point: 0 allow, 2 block (also when the call cannot be judged)."""
+def hook(root: Path, runtime: str = "claude") -> int:
+    """PreToolUse entry point; blocks also when the call cannot be judged.
+
+    Args: root is the project root; runtime is ``claude`` or ``codex``.
+    Returns: 0 allow; Claude: 2 block; Codex: 0 with a JSON block on stdout.
+    Side effects: Reads stdin, manifests and ``git config``; writes the decision.
+    """
+    payload = None
     try:
-        payload = json.load(sys.stdin)
+        payload = read_payload()
         if not isinstance(payload, dict):
             raise GuardError("invalid payload object")
         allowed, reason = decide(root, payload)
-    except (GuardError, ValueError, TypeError) as error:
+    except Exception as error:  # każdy błąd wewnętrzny blokuje (Codex nie ma onFailure)
         # W repozytorium szablonu nic nie jest chronione, więc nieczytelne wywołanie nie blokuje.
         if template_source(root):
             return 0
-        print(f"[D14] Cannot verify the edit against the template manifests: {error}", file=sys.stderr)
-        return 2
+        return block(runtime, event_name(payload, "PreToolUse"),
+                     f"[D14] Cannot verify the edit against the template manifests: {error}")
     if allowed:
         return 0
-    print(reason, file=sys.stderr)
-    return 2
+    return block(runtime, event_name(payload, "PreToolUse"), reason)
 
 
 def default_root() -> Path:
@@ -220,13 +236,14 @@ def main(argv: list[str] | None = None) -> int:
     """CLI: ``--hook``, ``status`` or ``check PATH...``.
 
     Returns:
-        ``--hook``: 0 allow, 2 block. ``status``: 0. ``check``: 0 all editable,
+        ``--hook``: 0 allow, 2 block (Codex: 0 with a JSON block). ``status``: 0. ``check``: 0 all editable,
         1 at least one path protected, 2 unreadable manifest.
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--root", type=Path)
     parser.add_argument("--hook", action="store_true", help="read a PreToolUse payload from stdin")
     parser.add_argument("--json", action="store_true")
+    add_runtime_argument(parser)
     sub = parser.add_subparsers(dest="command")
     sub.add_parser("status", help="template or derived, and the protected paths")
     check = sub.add_parser("check", help="is each path editable here?")
@@ -234,7 +251,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     root = (args.root or default_root()).resolve()
     if args.hook:
-        return hook(root)
+        return hook(root, args.runtime)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     try:

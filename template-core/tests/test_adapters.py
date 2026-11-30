@@ -58,7 +58,9 @@ class AdapterTests(unittest.TestCase):
         self.assertIn((self.root / "docs/ai/rules/full.md").read_text(encoding="utf-8"), pack)
         self.assertIn("<!-- SOURCE docs/ai/roles/audit.md SHA256", pack)
         self.assertTrue(pack.rstrip().endswith("<!-- END ROLE PACK audit -->"))
-        self.assertIn('sandbox_mode = "read-only"', rendered[".codex/agents/audit.toml"])
+        self.assertNotIn("sandbox_mode", rendered[".codex/agents/audit.toml"], "D19: ignored in agent files")
+        self.assertIn("launch.py codex --read-only", rendered[".codex/agents/audit.toml"])
+        self.assertNotIn("launch.py codex --read-only", rendered[".claude/agents/audit.md"])
         self.assertIn("tools: [Read, Glob, Grep]", rendered[".claude/agents/audit.md"])
         self.assertIn(".agents/skills/custom-procedure/SKILL.md", rendered)
 

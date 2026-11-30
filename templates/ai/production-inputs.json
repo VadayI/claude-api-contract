@@ -231,6 +231,9 @@
     ".codex/config.toml": {
       "ownership": "mixed"
     },
+    ".codex/hooks.json": {
+      "ownership": "mixed"
+    },
     ".dockerignore": {
       "legacy_sha256": "ba58df2b350463ed23b2c6d0f0406c8956e2ac0faadb27f7518421506b084db4",
       "ownership": "template"
@@ -984,6 +987,9 @@
       "ownership": "template"
     },
     "scripts/ai/template_guard.py": {
+      "ownership": "template"
+    },
+    "scripts/ai/hook_output.py": {
       "ownership": "template"
     },
     "templates/ai/template-sources.json": {

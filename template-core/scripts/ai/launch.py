@@ -10,12 +10,15 @@ import sys
 
 from core_paths import contained
 from core_sync import safe_name, target_root
+import workdir
 
 PLATFORM_ENV = {"PATH", "PATHEXT", "SYSTEMROOT", "WINDIR", "COMSPEC", "TEMP", "TMP",
                 "TMPDIR", "HOME", "USERPROFILE", "HOMEDRIVE", "HOMEPATH", "APPDATA",
                 "LOCALAPPDATA", "PROGRAMDATA", "PROGRAMFILES", "PROGRAMFILES(X86)",
                 "TERM", "COLORTERM", "LANG", "LC_ALL", "LC_CTYPE", "TZ",
                 "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "XDG_DATA_HOME", "SHELL"}
+# Zmienne sterujące hookami: bez nich agent uruchomiony launcherem łamałby decyzję użytkownika (D17, D18).
+HOOK_ENV = {workdir.ALLOW_ENV, "AI_PYTHON"}
 RUNTIME_ENV = {"codex": {"CODEX_HOME"}, "claude": {"CLAUDE_CONFIG_DIR"}}
 OPTIONAL_ENV = {"GH_TOKEN", "GITHUB_TOKEN", "GITHUB_PERSONAL_ACCESS_TOKEN", "CONTEXT7_API_KEY",
                 "OPENAI_API_KEY", "CODEX_API_KEY", "ANTHROPIC_API_KEY", "HTTPS_PROXY", "HTTP_PROXY", "NO_PROXY",
@@ -34,7 +37,7 @@ def child_environment(runtime: str, inherited: dict[str, str], requested: list[s
     """
     if runtime not in RUNTIME_ENV or set(requested) - OPTIONAL_ENV:
         raise ValueError("Unknown runtime or unsupported environment variable name")
-    allowed = PLATFORM_ENV | RUNTIME_ENV[runtime] | set(requested)
+    allowed = PLATFORM_ENV | HOOK_ENV | RUNTIME_ENV[runtime] | set(requested)
     return {name: value for name, value in inherited.items() if name.upper() in allowed}
 
 
@@ -46,6 +49,9 @@ def command(runtime: str, executable: str, task: bool, read_only: bool, probe: b
     Returns: Command argv. Raises: ValueError for an unsupported runtime.
     Side effects: None; no subprocess, filesystem, network or database operations.
     Claude tool restriction is not an OS sandbox; Codex uses its native sandbox.
+    Read-only Claude also loads no MCP server (``--strict-mcp-config`` without
+    ``--mcp-config``): ``--tools`` limits built-in tools only. ``--restricted`` is not
+    used because it also ignores project settings, i.e. the policy hooks.
     """
     if runtime not in RUNTIME_ENV:
         raise ValueError("Unknown runtime")
@@ -55,7 +61,7 @@ def command(runtime: str, executable: str, task: bool, read_only: bool, probe: b
         return [executable, *(["exec", "--ephemeral"] if task else []), "--sandbox",
                 "read-only" if read_only else "workspace-write", *(["-"] if task else [])]
     return [executable, *(["-p", "--no-session-persistence"] if task else []),
-            *(["--tools", "Read,Glob,Grep"] if read_only else [])]
+            *(["--tools", "Read,Glob,Grep", "--strict-mcp-config"] if read_only else [])]
 
 
 def execute(argv: list[str], root: Path, environment: dict[str, str], task: str | None) -> int:
@@ -77,7 +83,8 @@ def main() -> int:
     """Initialize and launch an explicitly chosen runtime, or emit a read-only preview.
 
     Args: CLI runtime, --root, --task-file, --read-only, --probe, --dry-run and
-        repeatable --pass-env names. Returns: Child status, or 2 for invalid setup.
+        repeatable --pass-env names. Returns: Child status, or 2 for invalid setup
+        or a working directory blocked by D17 (the version probe is exempt).
     Side effects: Reads only an explicitly named non-secret task, locates the CLI,
         and optionally starts it. Preview prints names/argv only, never values/task.
     No global trust/config, credentials, env files or database are modified.
@@ -110,11 +117,17 @@ def main() -> int:
             if not task.strip():
                 raise ValueError("Task file is empty")
         argv = command(args.runtime, executable, task is not None, args.read_only, args.probe)
+        # D17 przed startem: hook projektu Codex nie działa w niezaufanym projekcie (§21.7 p. 2).
+        location = workdir.state(root, environment)
         if args.dry_run:
             print(json.dumps({"runtime": args.runtime, "argv": argv,
                               "environment_names": sorted(environment),
-                              "task_input": task is not None, "trust": "runtime-default"}))
-            return 0
+                              "task_input": task is not None, "trust": "runtime-default",
+                              "workdir": location["location"], "blocked": location["blocked"]}))
+            return 2 if location["blocked"] and not args.probe else 0
+        if location["blocked"] and not args.probe:
+            print(workdir.message(location), file=sys.stderr, end="")
+            return 2
         return execute(argv, root, environment, task)
     except (ValueError, OSError) as error:
         print(f"Launcher error: {error}", file=sys.stderr)

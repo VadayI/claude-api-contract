@@ -1,0 +1,51 @@
+{
+  "description": "Policy hooks (D19): D17 working directory, D14 template-owned files, generated openapi.yml. Kept by hand; checked by scripts/ai/hook_check.py codex. Trust them with /hooks (docs/ai/hooks.md).",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${AI_PYTHON:-python3}\" \"$(git rev-parse --show-toplevel)/scripts/ai/workdir.py\" --hook --runtime codex || exit 2",
+            "commandWindows": "python3 \"$(git rev-parse --show-toplevel)/scripts/ai/workdir.py\" --hook --runtime codex; if (-not $?) { exit 2 }",
+            "timeout": 30,
+            "statusMessage": "Checking working directory (D17)..."
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^(Bash|apply_patch)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/scripts/policy/claude_edit_guard.mjs\" --runtime codex || exit 2",
+            "commandWindows": "node \"$(git rev-parse --show-toplevel)/scripts/policy/claude_edit_guard.mjs\" --runtime codex; if (-not $?) { exit 2 }",
+            "timeout": 30,
+            "statusMessage": "Checking protected-file edit policy..."
+          },
+          {
+            "type": "command",
+            "command": "\"${AI_PYTHON:-python3}\" \"$(git rev-parse --show-toplevel)/scripts/ai/template_guard.py\" --hook --runtime codex || exit 2",
+            "commandWindows": "python3 \"$(git rev-parse --show-toplevel)/scripts/ai/template_guard.py\" --hook --runtime codex; if (-not $?) { exit 2 }",
+            "timeout": 30,
+            "statusMessage": "Checking template-owned files (D14)..."
+          }
+        ]
+      },
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${AI_PYTHON:-python3}\" \"$(git rev-parse --show-toplevel)/scripts/ai/workdir.py\" --hook --runtime codex || exit 2",
+            "commandWindows": "python3 \"$(git rev-parse --show-toplevel)/scripts/ai/workdir.py\" --hook --runtime codex; if (-not $?) { exit 2 }",
+            "timeout": 30,
+            "statusMessage": "Checking working directory (D17)..."
+          }
+        ]
+      }
+    ]
+  }
+}

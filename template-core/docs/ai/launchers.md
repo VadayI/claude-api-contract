@@ -36,9 +36,20 @@ name, e.g. `--pass-env GH_TOKEN --pass-env CONTEXT7_API_KEY`. The allowlist is i
 and unrecognized variables. The caller's environment is unchanged; no token is
 copied into a differently named variable, persisted or printed by the launcher.
 
-Codex uses explicit `read-only` or `workspace-write` sandbox selection. Claude
-review sessions restrict tools to Read/Glob/Grep; this is a tool restriction, not
-an OS sandbox. No model, approval, hook-trust or global config override is added.
+Codex uses explicit `read-only` or `workspace-write` sandbox selection; this is the
+only read-only guarantee for a Codex role (`sandbox_mode` in an agent file has no
+effect, D19). Claude review sessions restrict built-in tools to Read/Glob/Grep and
+load no MCP server (`--strict-mcp-config`); this is a tool restriction, not an OS
+sandbox. `--restricted` is not used: it would also drop the project settings and
+with them the policy hooks. No model, approval, hook-trust or global config override
+is added.
+
+Before starting either runtime the launcher applies the D17 working-directory gate
+(`scripts/ai/workdir.py`): a checkout on a Windows drive mounted into WSL is refused
+(exit 2) unless the caller set `ALLOW_MNT_SESSION=1`. This matters for Codex, which
+loads the project hooks only for a trusted project. `ALLOW_MNT_SESSION` and
+`AI_PYTHON` are passed to the child so its hooks see the same decision; `--probe`
+(version only) is exempt.
 CLI/project trust decisions remain with the runtime. A denied permission is a
 real limitation; the launcher does not retry with broader access.
 

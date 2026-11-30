@@ -6,6 +6,10 @@ bridge: Docker bind mounts, pytest, ``node_modules`` and ``.git`` become one to
 two orders of magnitude slower. Agents must not start work there unless the user
 explicitly allowed it for the current session with ``ALLOW_MNT_SESSION=1`` in the
 environment of the agent process. The allowance is never stored in the project.
+
+``--hook`` serves Claude Code (exit 2) and, with ``--runtime codex``, Codex CLI (a
+JSON decision on stdout; see ``hook_output.py``). ``scripts/ai/launch.py`` checks
+the same state before it starts either runtime.
 """
 
 from __future__ import annotations
@@ -17,6 +21,8 @@ from pathlib import Path
 import posixpath
 import re
 import sys
+
+from hook_output import add_runtime_argument, block, event_name, read_payload
 
 ALLOW_ENV = "ALLOW_MNT_SESSION"
 WINDOWS_FS = frozenset({"9p", "drvfs", "v9fs"})
@@ -137,10 +143,31 @@ def message(report: dict) -> str:
              "Agents do not work here without the user's explicit permission for this session.",
              "Agent: stop, show this message to the user and do not edit files or run commands.",
              f"User: either move the project to ext4, or restart the agent with {report['allow_env']}=1 "
-             f"for this one session (e.g. {report['allow_env']}=1 claude).",
+             f"for this one session (e.g. {report['allow_env']}=1 claude, or {report['allow_env']}=1 codex).",
              "Move checklist (docs/ai/wsl-ext4-migration.md):"]
     lines.extend(f"  {number}. {step}" for number, step in enumerate(CHECKLIST, 1))
     return "\n".join(lines) + "\n"
+
+
+def codex_hook(root: Path) -> int:
+    """Codex hook: block (JSON) on a Windows mount or any internal error, else allow.
+
+    Args: root is the project root. Returns: always 0 (the JSON carries the block).
+    Side effects: Reads stdin for the event name and the mount table.
+    """
+    payload = None
+    try:
+        payload = read_payload()
+    except Exception:  # bez payloadu decyzja i tak zapada; nazwa zdarzenia — domyślna
+        payload = None
+    event = event_name(payload, "")
+    try:
+        report = state(root)
+    except Exception as error:  # Codex nie ma onFailure: błąd wewnętrzny blokuje
+        return block("codex", event, f"BLOCKED (D17): cannot check the working directory: {error}")
+    if report["blocked"]:
+        return block("codex", event, message(report).rstrip("\n"))
+    return 0
 
 
 def main() -> int:
@@ -148,19 +175,23 @@ def main() -> int:
 
     Args:
         CLI ``--root`` (default: the project that contains this script),
-        ``--json`` for the machine report, ``--hook`` for Claude
-        UserPromptSubmit/PreToolUse hooks.
+        ``--json`` for the machine report, ``--hook`` for
+        UserPromptSubmit/PreToolUse hooks, ``--runtime`` for the hook protocol.
     Returns:
         Plain mode: 0 allowed or not applicable, 1 blocked (message on stdout).
-        Hook mode: 0 allowed, ``HOOK_BLOCK_EXIT`` (2) blocked with the message on
-        stderr — Claude Code then rejects the prompt or tool call.
-    Side effects: Reads the mount table; no writes, network or Git.
+        Claude hook: 0 allowed, ``HOOK_BLOCK_EXIT`` (2) blocked with the message on
+        stderr. Codex hook: always 0; a block (also an internal error) is a JSON
+        decision on stdout.
+    Side effects: Reads the mount table (and the Codex payload); no writes, network or Git.
     """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument("--json", action="store_true")
-    parser.add_argument("--hook", action="store_true", help="Claude hook mode: exit 2, message on stderr")
+    parser.add_argument("--hook", action="store_true", help="hook mode (see --runtime)")
+    add_runtime_argument(parser)
     args = parser.parse_args()
+    if args.hook and args.runtime == "codex":
+        return codex_hook(args.root)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
         sys.stderr.reconfigure(encoding="utf-8", errors="replace")

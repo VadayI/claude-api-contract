@@ -1,9 +1,10 @@
-# Claude Code hooks: reliability standard (D18) and anchored path rules (D26)
+# Hooks: Claude Code standard (D18), Codex parity (D19), anchored path rules (D26)
 
-Every template keeps its hooks by hand in `.claude/settings.json`; the core does not
-generate them. `scripts/ai/hook_check.py settings` checks that file against the rules
-below and `scripts/ai/hook_check.py version` reports whether the installed Claude Code
-honours fail-closed hooks. `/doctor` runs both.
+Every template keeps its hooks by hand in `.claude/settings.json` and
+`.codex/hooks.json`; the core does not generate them. `scripts/ai/hook_check.py
+settings` checks the Claude file against the rules below, `hook_check.py codex` checks
+the Codex file and its parity with Claude, and `hook_check.py version` reports whether
+the installed Claude Code honours fail-closed hooks. `/doctor` runs all three.
 
 ## Why
 
@@ -89,7 +90,60 @@ protected paths; `check PATH...` answers for single paths.
 - **Claude Code older than 2.1.295** ignores `onFailure`; every protective hook then
   fails open again. `/doctor` warns (`hook_check.py version`). How older versions treat
   the unknown field was not verified.
-- **Codex** has no `onFailure` equivalent (exit 0 and 2 only); its parity is P08c (D19).
+- **Codex** has no `onFailure` equivalent; see the next section for what replaces it
+  and what stays open.
+
+## Codex CLI (D19)
+
+`.codex/hooks.json` runs the same policy scripts as the Claude hooks of `PreToolUse`
+and `UserPromptSubmit`: the D17 working-directory gate, the D14 template guard and the
+stack's protected-file guard. Facts measured with Codex CLI 0.172.0 (P08c, 2026-11-30):
+
+- Codex starts a hook in the session cwd and has no project-root variable; scripts are
+  addressed as `"$(git rev-parse --show-toplevel)/scripts/..."`, which works in the
+  POSIX shell (Linux, WSL) and in PowerShell.
+- On **native Windows** hooks run through **PowerShell 7** (`codex.exe → pwsh.exe`).
+  PowerShell reports a native exit 2 as 1, and Codex lets every code other than 2
+  through, so a plain "exit 2" guard **never blocks** there. On Linux/WSL exit 2 blocks.
+- The shell tool is reported as `Bash` on every platform (on Windows it runs
+  PowerShell commands); patches come as the separate tool `apply_patch` with the patch
+  text in `tool_input.command` and paths relative to the session cwd.
+- The payload is UTF-8; Python on Windows reads stdin in the console code page unless
+  told otherwise, so scripts read bytes and decode UTF-8.
+
+Hence the Codex form (`scripts/ai/hook_output.py`):
+
+| Rule | Form |
+|---|---|
+| Protocol | the script runs with `--runtime codex` and blocks with a JSON decision and exit 0: `hookSpecificOutput.permissionDecision: "deny"` for `PreToolUse`, `decision: "block"` for `UserPromptSubmit`. An internal error is also a JSON block. `continue`/`stopReason`/`suppressOutput` are never sent on `PreToolUse` (Codex would mark the hook failed and run the tool) |
+| POSIX `command` | `"${AI_PYTHON:-python3}" "$(git rev-parse --show-toplevel)/scripts/....py" --hook --runtime codex \|\| exit 2` (Node: `node "…mjs" --runtime codex \|\| exit 2`) |
+| Windows `commandWindows` | `python3 "$(git rev-parse --show-toplevel)/scripts/....py" --hook --runtime codex; if (-not $?) { exit 2 }`; no `${...}` or `\|\|` (PowerShell) |
+| Failed start | the tails turn a missing script, a missing interpreter or a crash before the JSON into exit 2, i.e. a block (fail-closed) |
+| Matchers | the file guards on `^(Bash\|apply_patch)$`; the D17 gate on `*` and on `UserPromptSubmit` |
+| Timeout | every handler sets `timeout` (seconds) |
+| Parity | every Claude `PreToolUse`/`UserPromptSubmit` handler with `"onFailure": "block"` has a Codex handler for the same script (`hook_check.py codex`) |
+
+```json
+{"type": "command", "timeout": 30, "statusMessage": "Checking template-owned files (D14)...",
+ "command": "\"${AI_PYTHON:-python3}\" \"$(git rev-parse --show-toplevel)/scripts/ai/template_guard.py\" --hook --runtime codex || exit 2",
+ "commandWindows": "python3 \"$(git rev-parse --show-toplevel)/scripts/ai/template_guard.py\" --hook --runtime codex; if (-not $?) { exit 2 }"}
+```
+
+**Trust.** Codex loads the project `.codex/` layer (config, hooks) only for a trusted
+project, and runs a project hook only after the user reviewed it with `/hooks` in a
+Codex session. Trust is tied to a hash of the hook definition: a template update that
+changes `.codex/hooks.json` needs a new review, and an unreviewed hook is skipped
+silently. `/doctor` and `/bootstrap` ask the user to confirm that `PreToolUse` and
+`UserPromptSubmit` show **Active** in `/hooks`. Because an untrusted project loads no
+hooks, `scripts/ai/launch.py` checks D17 itself before it starts either runtime.
+
+**Limits.** Hooks are a policy aid; the hard boundary in Codex is its sandbox
+(`launch.py codex --read-only` → `--sandbox read-only`). `sandbox_mode` in
+`.codex/agents/*.toml` has no effect and is not generated; a read-only role is
+read-only only under that launcher or a read-only parent session. `.claude/settings.json`
+deny rules do not apply to Codex. Recovery when a Codex hook blocks everything (for
+example `python3` missing): fix `PATH`/the interpreter from a terminal, or disable the
+project hooks in `/hooks` for the repair and review them again afterwards.
 
 ## Recovery after fail-closed
 
@@ -121,7 +175,9 @@ does not — the hooks inherit the environment of the `claude` process.
 | Command | Exit |
 |---|---|
 | `python scripts/ai/hook_check.py settings` | 0 compliant; 1 findings (listed); 2 unreadable settings |
+| `python scripts/ai/hook_check.py codex` | 0 compliant with D19 and in parity with the Claude policy hooks; 1 findings; 2 unreadable `.codex/hooks.json` |
 | `python scripts/ai/hook_check.py version` | 0 Claude Code ≥ 2.1.295; 1 older (warning); 3 version unknown. Also prints the Codex CLI version (no minimum) |
 
 Sources: https://code.claude.com/docs/en/hooks · https://code.claude.com/docs/en/permissions ·
-https://code.claude.com/docs/en/settings
+https://code.claude.com/docs/en/settings · https://learn.chatgpt.com/codex/hooks ·
+P08c probe logs (`.implementation/p08c-codex-parity-2026-11-30/probe/` in the template workspace)
