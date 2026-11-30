@@ -67,7 +67,9 @@ Bash on Linux / macOS / WSL2 Ubuntu — the **tested/recommended** path. Native 
 - **The boundary is the OS sandbox.** Claude Code: the Bash/PowerShell sandbox on
   Linux/WSL2 needs `bubblewrap` and `socat`; without them commands run unsandboxed
   unless `sandbox.failIfUnavailable` is set. Docker does not run inside it. The
-  template does not enable it by default — the P08c pilot decides (D20). Native
+  contract template keeps it opt-in until its own pilot (Prism mock on localhost,
+  oasdiff, TypeSpec; P08c decision, D20); enable it per project in
+  `.claude/settings.local.json`. Native
   Windows has no Claude Code sandbox. Codex: `--sandbox read-only|workspace-write`
   (`scripts/ai/launch.py`).
 - **Hooks are policy, in both runtimes.** D14/D17 and the protected-file guard run as

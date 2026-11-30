@@ -338,7 +338,7 @@ Both gates are **active** (severity error). A derived project not yet ready to c
 <!-- END SOURCE docs/ai/rules/endpoint-surface.md -->
 
 
-<!-- SOURCE docs/ai/rules/environment.md SHA256 2270763b8a2853e859ef435bdd63d3d4c14225efa4f51d451809c66c8074e70b -->
+<!-- SOURCE docs/ai/rules/environment.md SHA256 3a5b1921cd93c5a4d5a5da24b06a71a15a8e30747865aa6553dbaa3e4e547bac -->
 
 # Environment specification (source of truth)
 
@@ -409,7 +409,9 @@ Bash on Linux / macOS / WSL2 Ubuntu — the **tested/recommended** path. Native 
 - **The boundary is the OS sandbox.** Claude Code: the Bash/PowerShell sandbox on
   Linux/WSL2 needs `bubblewrap` and `socat`; without them commands run unsandboxed
   unless `sandbox.failIfUnavailable` is set. Docker does not run inside it. The
-  template does not enable it by default — the P08c pilot decides (D20). Native
+  contract template keeps it opt-in until its own pilot (Prism mock on localhost,
+  oasdiff, TypeSpec; P08c decision, D20); enable it per project in
+  `.claude/settings.local.json`. Native
   Windows has no Claude Code sandbox. Codex: `--sandbox read-only|workspace-write`
   (`scripts/ai/launch.py`).
 - **Hooks are policy, in both runtimes.** D14/D17 and the protected-file guard run as

@@ -489,15 +489,15 @@
     },
     "docs/ai/generated/adapters-manifest.json": {
       "ownership": "template",
-      "sha256": "deea2cc617ad98b521ff732c68d91c860dc969e0d8b87d6c0c8dbbdbd4379e01"
+      "sha256": "9cb8c6a9f5e635b94fcb3ed925e433281ba559d94f7a783d382955be66acba42"
     },
     "docs/ai/generated/role-packs/contract-reviewer.md": {
       "ownership": "template",
-      "sha256": "63fca29bbe0af7fb043032d8c55b0abddacfbe1749d3745f1fdb4391e69d1ac6"
+      "sha256": "6742a919dac13908b3cda2f8aa5d9a2e12b2fb51871ff00f53b70701d29d378c"
     },
     "docs/ai/generated/role-packs/tsp-author.md": {
       "ownership": "template",
-      "sha256": "44c75d2a257416fd9d4aff1f8a6e05fbe4525456fb7510923f6a57fc03e16307"
+      "sha256": "ad437245765edf7f8464dfc64621b1fd75cd5b4837e40af72bdac8949bf5bdb1"
     },
     "docs/ai/git-lifecycle.md": {
       "ownership": "template",
@@ -581,7 +581,7 @@
     },
     "docs/ai/rules/environment.md": {
       "ownership": "template",
-      "sha256": "2270763b8a2853e859ef435bdd63d3d4c14225efa4f51d451809c66c8074e70b"
+      "sha256": "3a5b1921cd93c5a4d5a5da24b06a71a15a8e30747865aa6553dbaa3e4e547bac"
     },
     "docs/ai/rules/examples-validation.md": {
       "ownership": "template",

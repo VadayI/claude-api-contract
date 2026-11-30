@@ -178,11 +178,11 @@
     },
     "docs/ai/generated/role-packs/contract-reviewer.md": {
       "ownership": "template",
-      "sha256": "63fca29bbe0af7fb043032d8c55b0abddacfbe1749d3745f1fdb4391e69d1ac6"
+      "sha256": "6742a919dac13908b3cda2f8aa5d9a2e12b2fb51871ff00f53b70701d29d378c"
     },
     "docs/ai/generated/role-packs/tsp-author.md": {
       "ownership": "template",
-      "sha256": "44c75d2a257416fd9d4aff1f8a6e05fbe4525456fb7510923f6a57fc03e16307"
+      "sha256": "ad437245765edf7f8464dfc64621b1fd75cd5b4837e40af72bdac8949bf5bdb1"
     }
   },
   "generator": "family-core",
@@ -198,7 +198,7 @@
     "docs/ai/rules/contract-first.md": "4f2055a6845c939a5763079b81a49b471b06bb8f535c16fcea469b6aba0b2c9f",
     "docs/ai/rules/deploy.md": "4eb255d7eb46f57cbe0350e8cf090692f1a1a073d276a0ad9b2e2f727b6c82df",
     "docs/ai/rules/endpoint-surface.md": "ba51cb912db2ccb18895b3c89c95c52b453c6190d20de1354e2512587dc27792",
-    "docs/ai/rules/environment.md": "2270763b8a2853e859ef435bdd63d3d4c14225efa4f51d451809c66c8074e70b",
+    "docs/ai/rules/environment.md": "3a5b1921cd93c5a4d5a5da24b06a71a15a8e30747865aa6553dbaa3e4e547bac",
     "docs/ai/rules/examples-validation.md": "6953007dfa20ecc0cfe6f2f170a3ae9a9da6899a46a6a3d13235ccc8f81489b2",
     "docs/ai/rules/git-operations.md": "51190e56b93a81b482f1e929116511efc0bbab7a7da7c9aff4a716f5b1c306ee",
     "docs/ai/rules/living-plan.md": "4bc56623e4a3e47bdb817e7462d4503454ca855b12ff7907c80bfd82a3cc7ed7",
