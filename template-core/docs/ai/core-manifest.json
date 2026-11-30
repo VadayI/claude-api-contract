@@ -23,7 +23,7 @@
     },
     "docs/ai/hooks.md": {
       "ownership": "template",
-      "sha256": "857784d72895254a8fcfe2e7edf8017f5f859b32873ceaf77e6a63903f9a4167"
+      "sha256": "9ef1cc5a5ae61ea323847705476f578a852a14f79a31af932e4a63887f5787b6"
     },
     "docs/ai/launchers.md": {
       "ownership": "template",
@@ -119,7 +119,7 @@
     },
     "scripts/ai/launch.py": {
       "ownership": "template",
-      "sha256": "92748822094a1a52a909d4c88c8d682ae007ba0d2da7adb5e4322201109502a4"
+      "sha256": "faa37bb6ee7bf76dfe1256efff7b273750d3044ec36d77804b4fd7c54c14a6cc"
     },
     "scripts/ai/launch.sh": {
       "ownership": "template",
@@ -159,7 +159,7 @@
     },
     "scripts/ai/workdir.py": {
       "ownership": "template",
-      "sha256": "ff103199aa231c965d7bc0ac2b4be198f35d9e47e1a0e23bec0295fa2523401c"
+      "sha256": "f92c470cad1b64a64faf5f19bb6d7cf2dfc9db43e9c548634f816fbeb16713a9"
     },
     "templates/ai/checks/contract.json": {
       "ownership": "template",
@@ -239,7 +239,7 @@
     },
     "tests/test_launch.py": {
       "ownership": "template",
-      "sha256": "8a94d5498af5dc4f5557795ea82276e2ed7b0b5f55e115052398c1446aeb8808"
+      "sha256": "063cd460af3f948fd7c511b6c0df8edba7dd5f502b160355a5f74b578f7dac4f"
     },
     "tests/test_legacy_launch.py": {
       "ownership": "template",

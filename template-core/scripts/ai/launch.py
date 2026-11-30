@@ -49,6 +49,7 @@ def command(runtime: str, executable: str, task: bool, read_only: bool, probe: b
     Returns: Command argv. Raises: ValueError for an unsupported runtime.
     Side effects: None; no subprocess, filesystem, network or database operations.
     Claude tool restriction is not an OS sandbox; Codex uses its native sandbox.
+    Interactive Codex runs with ``--no-daemon`` so its hooks inherit this environment.
     Read-only Claude also loads no MCP server (``--strict-mcp-config`` without
     ``--mcp-config``): ``--tools`` limits built-in tools only. ``--restricted`` is not
     used because it also ignores project settings, i.e. the policy hooks.
@@ -58,10 +59,22 @@ def command(runtime: str, executable: str, task: bool, read_only: bool, probe: b
     if probe:
         return [executable, "--version"]
     if runtime == "codex":
-        return [executable, *(["exec", "--ephemeral"] if task else []), "--sandbox",
+        # --no-daemon: hooki Codex działają w procesie serwera w tle i widzą jego środowisko,
+        # nie środowisko tego wywołania (ALLOW_MNT_SESSION, AI_PYTHON; P08c, Codex 0.172).
+        return [executable, *(["exec", "--ephemeral"] if task else ["--no-daemon"]), "--sandbox",
                 "read-only" if read_only else "workspace-write", *(["-"] if task else [])]
     return [executable, *(["-p", "--no-session-persistence"] if task else []),
             *(["--tools", "Read,Glob,Grep", "--strict-mcp-config"] if read_only else [])]
+
+
+def linked_worktree(root: Path) -> bool:
+    """Whether ``root`` is a linked Git worktree (``.git`` is a file, not a directory).
+
+    Codex CLI 0.172 does not load the project ``.codex/`` layer from a linked worktree
+    (P08c acceptance: ``/hooks`` showed no hooks there, a plain clone loaded them).
+    Side effects: one filesystem stat.
+    """
+    return (root / ".git").is_file()
 
 
 def execute(argv: list[str], root: Path, environment: dict[str, str], task: str | None) -> int:
@@ -128,6 +141,10 @@ def main() -> int:
         if location["blocked"] and not args.probe:
             print(workdir.message(location), file=sys.stderr, end="")
             return 2
+        if args.runtime == "codex" and not args.probe and linked_worktree(root):
+            print("WARNING: linked Git worktree — Codex does not load .codex/hooks.json here, so the "
+                  "D14/D17 policy hooks are inactive (docs/ai/hooks.md). Prefer a regular clone.",
+                  file=sys.stderr)
         return execute(argv, root, environment, task)
     except (ValueError, OSError) as error:
         print(f"Launcher error: {error}", file=sys.stderr)

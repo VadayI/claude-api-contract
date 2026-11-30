@@ -143,7 +143,8 @@ def message(report: dict) -> str:
              "Agents do not work here without the user's explicit permission for this session.",
              "Agent: stop, show this message to the user and do not edit files or run commands.",
              f"User: either move the project to ext4, or restart the agent with {report['allow_env']}=1 "
-             f"for this one session (e.g. {report['allow_env']}=1 claude, or {report['allow_env']}=1 codex).",
+             f"for this one session (e.g. {report['allow_env']}=1 claude, or {report['allow_env']}=1 codex --no-daemon: "
+             "Codex hooks run in its background server and see that server's environment).",
              "Move checklist (docs/ai/wsl-ext4-migration.md):"]
     lines.extend(f"  {number}. {step}" for number, step in enumerate(CHECKLIST, 1))
     return "\n".join(lines) + "\n"

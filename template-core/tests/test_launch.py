@@ -48,6 +48,18 @@ class LaunchTests(unittest.TestCase):
         writer = launch.command("codex", "codex", True, False, False)
         self.assertEqual(writer[writer.index("--sandbox") + 1], "workspace-write")
 
+    def test_interactive_codex_skips_the_shared_server(self):
+        """P08c: Codex hooks inherit the background server's environment, so the launcher bypasses it."""
+        self.assertIn("--no-daemon", launch.command("codex", "codex", False, False, False))
+        self.assertNotIn("--no-daemon", launch.command("codex", "codex", False, False, True), "version probe")
+
+    def test_linked_worktree_is_detected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.assertFalse(launch.linked_worktree(root))
+            (root / ".git").write_text("gitdir: /elsewhere/.git/worktrees/x\n", encoding="utf-8")
+            self.assertTrue(launch.linked_worktree(root))
+
     def test_read_only_claude_loads_no_mcp_server_and_keeps_project_hooks(self):
         """--tools limits built-in tools only; MCP servers are skipped, settings stay loaded."""
         argv = launch.command("claude", "claude", True, True, False)

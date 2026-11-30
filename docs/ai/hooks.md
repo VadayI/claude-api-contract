@@ -137,6 +137,20 @@ silently. `/doctor` and `/bootstrap` ask the user to confirm that `PreToolUse` a
 `UserPromptSubmit` show **Active** in `/hooks`. Because an untrusted project loads no
 hooks, `scripts/ai/launch.py` checks D17 itself before it starts either runtime.
 
+**Background server.** Codex 0.172 runs sessions in a shared background server
+("Disconnected from this task. Any running work continues."). Hooks run in that server
+and see **its** environment, not the environment of the `codex` command that opened the
+session. `ALLOW_MNT_SESSION=1 codex` therefore does not reach the D17 hook while a
+server is running, and a server started with the variable would carry the allowance into
+every later session. Use `ALLOW_MNT_SESSION=1 codex --no-daemon` (accepted on WSL);
+`scripts/ai/launch.py codex` adds `--no-daemon` to interactive sessions. The same applies
+to `AI_PYTHON`.
+
+**Linked worktrees.** In a linked Git worktree (`.git` is a file) Codex loaded no
+project hooks (`/hooks`: Installed 0), while a regular clone of the same branch loaded
+all of them — D14/D17 are then inactive in Codex. Run Codex in a regular clone;
+`launch.py codex` warns when started in a linked worktree.
+
 **Limits.** Hooks are a policy aid; the hard boundary in Codex is its sandbox
 (`launch.py codex --read-only` → `--sandbox read-only`). `sandbox_mode` in
 `.codex/agents/*.toml` has no effect and is not generated; a read-only role is
