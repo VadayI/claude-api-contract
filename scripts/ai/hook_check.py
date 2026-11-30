@@ -1,4 +1,4 @@
-"""Hook reliability checks (D18, D26): settings style and the Claude Code version gate.
+"""Hook reliability checks (D18, D19, D26): settings style, Codex hooks and the version gate.
 
 Claude Code runs a command hook in the session's *current* directory, which moves
 after ``cd``; a relative script path or a bare ``python`` then fails, and a failed
@@ -8,6 +8,14 @@ anchored on the current directory as well. This module checks a committed
 ``.claude/settings.json`` against the family standard (docs/ai/hooks.md), reports
 whether the installed Claude Code honours ``onFailure`` and emulates the documented
 hook spawn rules for fixtures. It never edits settings and never starts Claude Code.
+
+``codex`` checks ``.codex/hooks.json`` (D19): Codex runs a hook in the session's
+cwd with no project-root variable, has no ``onFailure`` and lets any exit code
+other than 2 through; on native Windows PowerShell turns a native exit 2 into 1.
+Policy hooks therefore address scripts through ``$(git rev-parse --show-toplevel)``,
+run in ``--runtime codex`` mode (JSON decision, exit 0), carry a Windows command and
+end in an explicit ``exit 2`` for a failed start, and cover every blocking Claude
+policy hook of ``PreToolUse``/``UserPromptSubmit`` (parity). See docs/ai/hooks.md.
 """
 
 from __future__ import annotations
@@ -34,6 +42,17 @@ SCRIPT_TOKEN = re.compile(r"""[^\s"'=;&|()<>]*\.(?:py|mjs|cjs|js|sh|ps1)(?=["'\s
 BARE_PYTHON = re.compile(r"""(?:^|[\s;&|()"'])(?:python(?:\d(?:\.\d+)?)?|py)(?=[\s;&|()"']|$)""")
 PATH_RULE = re.compile(r"^(Read|Edit|Write|NotebookEdit)\((.*)\)$")
 VERSION = re.compile(r"(\d+)\.(\d+)\.(\d+)")
+# Codex (D19): korzeń repozytorium z git, bo Codex nie ma zmiennej katalogu projektu.
+CODEX_ROOT = "$(git rev-parse --show-toplevel)/"
+CODEX_SCRIPT = re.compile(r'"\$\(git rev-parse --show-toplevel\)(/[^"]+?\.(?:py|mjs|cjs|js|sh|ps1))"')
+CODEX_POLICY_EVENTS = ("PreToolUse", "UserPromptSubmit")
+CODEX_RUNTIME = "--runtime codex"
+CODEX_POSIX_TAIL = " || exit 2"
+CODEX_WINDOWS_TAIL = "; if (-not $?) { exit 2 }"
+CODEX_WINDOWS_PYTHON = "python3"
+# Narzędzia, które musi objąć matcher guardu plików w Codex; "*" w Claude = wszystkie narzędzia.
+CODEX_EDIT_TOOLS = ("Bash", "apply_patch")
+CODEX_ANY_TOOLS = ("Bash", "apply_patch", "Read", "mcp__example__tool")
 
 
 def _finding(location: str, code: str, message: str) -> dict:
@@ -203,6 +222,188 @@ def check_settings(settings: object) -> list[dict]:
     return findings
 
 
+def _script_paths(command: str, prefixes: tuple[str, ...]) -> set[str]:
+    """Project-relative script paths named in one command string.
+
+    Args: command is a hook command; prefixes are accepted root prefixes.
+    Returns: Paths with the root prefix removed (unprefixed tokens are skipped).
+    Side effects: None.
+    """
+    found = set()
+    for match in SCRIPT_TOKEN.finditer(command):
+        token = match.group(0)
+        for prefix in prefixes:
+            if token.startswith(prefix):
+                found.add(token[len(prefix):])
+    return found
+
+
+def _claude_policy_scripts(settings: object) -> dict[str, dict[str, bool]]:
+    """Scripts of blocking Claude policy hooks, by event.
+
+    Args: settings is the parsed ``.claude/settings.json``.
+    Returns: ``{event: {script: covers_every_tool}}`` for ``PreToolUse`` and
+        ``UserPromptSubmit`` handlers with ``onFailure: block``.
+    Side effects: None.
+    """
+    result: dict[str, dict[str, bool]] = {event: {} for event in CODEX_POLICY_EVENTS}
+    hooks = settings.get("hooks") if isinstance(settings, dict) else None
+    for event in CODEX_POLICY_EVENTS:
+        groups = hooks.get(event) if isinstance(hooks, dict) else None
+        for group in groups if isinstance(groups, list) else []:
+            if not isinstance(group, dict):
+                continue
+            every_tool = group.get("matcher") in (None, "", "*")
+            for handler in group.get("hooks") if isinstance(group.get("hooks"), list) else []:
+                if not isinstance(handler, dict) or handler.get("onFailure") != "block":
+                    continue
+                parts = [handler.get("command") or ""]
+                parts += [item for item in handler.get("args", []) if isinstance(item, str)]
+                for script in _script_paths(" ".join(parts), PROJECT_VARS + (EXEC_PROJECT_VAR,)):
+                    result[event][script] = result[event].get(script, False) or every_tool
+    return result
+
+
+def _codex_matches(matcher: object, tool: str) -> bool:
+    """Whether a Codex matcher (regex; ``*``/empty/absent = all) selects ``tool``."""
+    if matcher in (None, "", "*"):
+        return True
+    try:
+        return isinstance(matcher, str) and re.search(matcher, tool) is not None
+    except re.error:
+        return False
+
+
+def _codex_handler_findings(event: str, handler: object, location: str) -> list[dict]:
+    """Check one Codex policy handler against D19.
+
+    Args: event is ``PreToolUse``/``UserPromptSubmit``; handler is the raw value.
+    Returns: Findings for missing Windows form, unanchored paths, interpreter,
+        protocol (``--runtime codex``), fail-open tails, timeout and Claude-only keys.
+    Side effects: None.
+    """
+    if not isinstance(handler, dict) or handler.get("type") != "command":
+        return [_finding(location, "invalid-handler", "Codex policy hook must be a command handler object")]
+    findings = []
+    if "onFailure" in handler or "args" in handler:
+        findings.append(_finding(location, "claude-field",
+                                 "onFailure/args are Claude-only; Codex ignores them"))
+    if not isinstance(handler.get("timeout"), int) or handler["timeout"] <= 0:
+        findings.append(_finding(location, "missing-timeout", "set a positive timeout in seconds"))
+    forms = (("command", CODEX_POSIX_TAIL), ("commandWindows", CODEX_WINDOWS_TAIL))
+    for key, tail in forms:
+        text = handler.get(key)
+        where = f"{location}.{key}"
+        if not isinstance(text, str) or not text.strip():
+            findings.append(_finding(where, "missing-command",
+                                     f"{key} is required (Windows runs hooks through PowerShell)"))
+            continue
+        anchored = [match.span(1) for match in CODEX_SCRIPT.finditer(text)]
+        for match in SCRIPT_TOKEN.finditer(text):
+            if not any(start <= match.start() < end for start, end in anchored):
+                findings.append(_finding(where, "relative-path",
+                                         f"script {match.group(0)!r} must be addressed as \"{CODEX_ROOT}...\" "
+                                         "in double quotes"))
+        if CODEX_RUNTIME not in text:
+            findings.append(_finding(where, "codex-protocol",
+                                     f"policy scripts must run with {CODEX_RUNTIME} (JSON decision, exit 0)"))
+        if not text.rstrip().endswith(tail.strip()):
+            findings.append(_finding(where, "fail-open",
+                                     f"end the command with {tail.strip()!r}: any other exit code lets the call through"))
+        rest = text.replace(PYTHON_LAUNCHER, " ") if key == "command" else text
+        if key == "command" and BARE_PYTHON.search(rest):
+            findings.append(_finding(where, "bare-python", f"use {PYTHON_LAUNCHER}"))
+        if key == "commandWindows" and ("${" in text or "||" in text):
+            findings.append(_finding(where, "posix-syntax", "commandWindows runs in PowerShell; no ${...} or ||"))
+    return findings
+
+
+def check_codex_hooks(document: object, claude_settings: object = None) -> list[dict]:
+    """Check a parsed ``.codex/hooks.json`` against D19 and its parity with Claude.
+
+    Args:
+        document: Parsed ``.codex/hooks.json``.
+        claude_settings: Parsed ``.claude/settings.json`` for the parity check, or ``None``.
+    Returns: All findings; an empty list means compliant.
+    Side effects: None.
+    Business rule: every blocking Claude policy hook of ``PreToolUse`` or
+        ``UserPromptSubmit`` also runs in Codex for the same event; an edit guard's
+        Codex matcher selects ``Bash`` and ``apply_patch``, a gate on every Claude tool
+        selects every Codex tool.
+    """
+    if not isinstance(document, dict) or not isinstance(document.get("hooks"), dict):
+        return [_finding("hooks.json", "invalid-hooks", "expected an object with a 'hooks' object")]
+    findings, present = [], {event: {} for event in CODEX_POLICY_EVENTS}
+    for event, groups in document["hooks"].items():
+        if not isinstance(groups, list):
+            findings.append(_finding(f"hooks.{event}", "invalid-hooks", "event value must be a list"))
+            continue
+        for group_index, group in enumerate(groups):
+            location = f"hooks.{event}[{group_index}]"
+            if not isinstance(group, dict) or not isinstance(group.get("hooks"), list):
+                findings.append(_finding(location, "invalid-hooks", "group must contain a hooks list"))
+                continue
+            for hook_index, handler in enumerate(group["hooks"]):
+                where = f"{location}.hooks[{hook_index}]"
+                if event in CODEX_POLICY_EVENTS:
+                    findings.extend(_codex_handler_findings(event, handler, where))
+                    command = handler.get("command") if isinstance(handler, dict) else None
+                    for match in CODEX_SCRIPT.finditer(command if isinstance(command, str) else ""):
+                        present[event].setdefault(match.group(1)[1:], []).append(group.get("matcher"))
+    if claude_settings is None:
+        return findings
+    for event, scripts in _claude_policy_scripts(claude_settings).items():
+        for script, every_tool in sorted(scripts.items()):
+            matchers = present[event].get(script)
+            if not matchers:
+                findings.append(_finding(f"hooks.{event}", "codex-parity",
+                                         f"{script} blocks in Claude {event} but is missing in Codex"))
+                continue
+            if event != "PreToolUse":
+                continue
+            tools = CODEX_ANY_TOOLS if every_tool else CODEX_EDIT_TOOLS
+            if not any(all(_codex_matches(matcher, tool) for tool in tools) for matcher in matchers):
+                findings.append(_finding(f"hooks.{event}", "codex-matcher",
+                                         f"{script}: the Codex matcher must select {', '.join(tools)}"))
+    return findings
+
+
+def run_codex_hook(handler: dict, *, cwd: Path, payload: dict, environ: dict | None = None,
+                   bash: str | None = None, timeout: int = 60) -> str:
+    """Emulate Codex running one command hook (POSIX form) and read its decision.
+
+    Follows the documented rules: the command runs in the session cwd, stdin is the
+    payload; exit 2 or a JSON ``deny``/``block`` on exit 0 blocks, exit 0 otherwise
+    allows, anything else is a hook failure that lets the call through. The Windows
+    (PowerShell) form is accepted manually.
+
+    Args: handler is a Codex command handler; cwd is the session cwd (inside the
+        repository); payload is the hook input; environ/bash/timeout as in
+        :func:`run_hook`.
+    Returns: ``"allow"``, ``"deny"`` or ``"fail-open"``.
+    Side effects: Starts one bash child process.
+    """
+    env = dict(os.environ if environ is None else environ)
+    argv = [bash or shutil.which("bash") or "/bin/bash", "-c", handler["command"]]
+    try:
+        result = subprocess.run(argv, cwd=cwd, env=env, input=json.dumps(payload), capture_output=True,
+                                text=True, encoding="utf-8", timeout=timeout, shell=False)
+    except (OSError, subprocess.TimeoutExpired):
+        return "fail-open"
+    if result.returncode == 2:
+        return "deny"
+    if result.returncode != 0:
+        return "fail-open"
+    try:
+        reply = json.loads(result.stdout) if result.stdout.strip() else {}
+    except ValueError:
+        return "fail-open"
+    specific = reply.get("hookSpecificOutput") if isinstance(reply, dict) else None
+    if isinstance(specific, dict) and specific.get("permissionDecision") == "deny":
+        return "deny"
+    return "deny" if isinstance(reply, dict) and reply.get("decision") == "block" else "allow"
+
+
 def parse_version(text: str) -> tuple[int, int, int] | None:
     """Extract the first ``X.Y.Z`` version from tool output.
 
@@ -330,11 +531,36 @@ def run_hook(handler: dict, *, project_dir: Path, cwd: Path, payload: dict, envi
     return "block" if handler.get("onFailure") == "block" else "error"
 
 
+def _codex_main(args) -> int:
+    """Run ``codex``: 0 compliant, 1 findings, 2 unreadable file.
+
+    Args: parsed CLI arguments. Side effects: Reads two JSON files.
+    """
+    hooks_path = args.hooks or args.root / ".codex" / "hooks.json"
+    settings_path = args.settings or args.root / ".claude" / "settings.json"
+    try:
+        document = json.loads(hooks_path.read_text(encoding="utf-8"))
+        settings = json.loads(settings_path.read_text(encoding="utf-8")) if settings_path.is_file() else None
+    except (OSError, ValueError) as error:
+        print(f"FAIL: cannot read Codex hooks: {error}", file=sys.stderr)
+        return 2
+    findings = check_codex_hooks(document, settings)
+    if args.json:
+        print(json.dumps({"hooks": str(hooks_path), "findings": findings}, sort_keys=True))
+    elif findings:
+        print(f"FAIL: {len(findings)} Codex hook finding(s) in {hooks_path}")
+        for item in findings:
+            print(f"  {item['location']}: [{item['code']}] {item['message']}")
+    else:
+        print(f"PASS: Codex hooks ({hooks_path.name}; parity with {settings_path.name if settings else 'none'})")
+    return 1 if findings else 0
+
+
 def main(argv: list[str] | None = None) -> int:
-    """CLI: ``settings`` checks style, ``version`` checks the Claude Code minimum.
+    """CLI: ``settings`` checks style, ``codex`` checks Codex hooks, ``version`` the minimum.
 
     Args: argv overrides ``sys.argv[1:]`` for tests.
-    Returns: settings — 0 compliant, 1 findings, 2 unreadable file; version — 0 OK,
+    Returns: settings/codex — 0 compliant, 1 findings, 2 unreadable file; version — 0 OK,
         1 BELOW_MINIMUM, 3 NOT_VERIFIED.
     Side effects: Reads one settings file or runs ``claude/codex --version``.
     """
@@ -346,12 +572,17 @@ def main(argv: list[str] | None = None) -> int:
     settings_cmd.add_argument("--settings", type=Path, help="default: <root>/.claude/settings.json")
     version_cmd = sub.add_parser("version", help="check the installed Claude Code against 2.1.295")
     version_cmd.add_argument("--claude-version", help="use this text instead of running claude --version")
+    codex_cmd = sub.add_parser("codex", help="check .codex/hooks.json against D19 and Claude parity")
+    codex_cmd.add_argument("--hooks", type=Path, help="default: <root>/.codex/hooks.json")
+    codex_cmd.add_argument("--settings", type=Path, help="default: <root>/.claude/settings.json")
     args = parser.parse_args(argv)
     if args.command == "version":
         observed = args.claude_version if args.claude_version is not None else _probe("claude")
         report = version_report(observed, _probe("codex"))
         print(json.dumps(report, sort_keys=True) if args.json else version_message(report))
         return {"OK": 0, "BELOW_MINIMUM": 1}.get(report["status"], 3)
+    if args.command == "codex":
+        return _codex_main(args)
     path = args.settings or args.root / ".claude" / "settings.json"
     try:
         settings = json.loads(path.read_text(encoding="utf-8"))

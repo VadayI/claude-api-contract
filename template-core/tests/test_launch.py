@@ -1,11 +1,13 @@
 """Test launcher process boundaries without model sessions or real credentials."""
 
+import io
 import json
 import os
 from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts/ai"))
 import launch
@@ -37,6 +39,60 @@ class LaunchTests(unittest.TestCase):
             self.assertNotIn("--model", argv)
             self.assertFalse(any("bypass" in item or "approve-for-me" in item for item in argv))
         self.assertEqual(launch.command("codex", "codex", False, False, True), ["codex", "--version"])
+
+    def test_codex_reviewer_runs_in_read_only_sandbox(self):
+        """§21.2 criterion: the Codex reviewer launch is sandboxed read-only (D19)."""
+        argv = launch.command("codex", "codex", True, True, False)
+        self.assertEqual(argv[:3], ["codex", "exec", "--ephemeral"])
+        self.assertEqual(argv[argv.index("--sandbox") + 1], "read-only")
+        writer = launch.command("codex", "codex", True, False, False)
+        self.assertEqual(writer[writer.index("--sandbox") + 1], "workspace-write")
+
+    def test_interactive_codex_skips_the_shared_server(self):
+        """P08c: Codex hooks inherit the background server's environment, so the launcher bypasses it."""
+        self.assertIn("--no-daemon", launch.command("codex", "codex", False, False, False))
+        self.assertNotIn("--no-daemon", launch.command("codex", "codex", False, False, True), "version probe")
+
+    def test_linked_worktree_is_detected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.assertFalse(launch.linked_worktree(root))
+            (root / ".git").write_text("gitdir: /elsewhere/.git/worktrees/x\n", encoding="utf-8")
+            self.assertTrue(launch.linked_worktree(root))
+
+    def test_read_only_claude_loads_no_mcp_server_and_keeps_project_hooks(self):
+        """--tools limits built-in tools only; MCP servers are skipped, settings stay loaded."""
+        argv = launch.command("claude", "claude", True, True, False)
+        self.assertIn("--strict-mcp-config", argv)
+        self.assertNotIn("--mcp-config", argv)
+        self.assertNotIn("--restricted", argv, "--restricted would drop the project policy hooks")
+        self.assertNotIn("--strict-mcp-config", launch.command("claude", "claude", True, False, False))
+
+    def test_hook_control_variables_reach_the_child(self):
+        """The user's D17 allowance and AI_PYTHON must survive the filtered environment."""
+        inherited = {"PATH": "p", "ALLOW_MNT_SESSION": "1", "AI_PYTHON": "/usr/bin/python3", "OTHER": "x"}
+        for runtime in ("claude", "codex"):
+            self.assertEqual(set(launch.child_environment(runtime, inherited, [])),
+                             {"PATH", "ALLOW_MNT_SESSION", "AI_PYTHON"})
+
+    def test_blocked_working_directory_stops_the_launch(self):
+        """§21.7 p. 2: D17 is checked before start; an untrusted Codex project loads no hooks."""
+        blocked = {"path": "/mnt/d/shop", "location": "windows-mount", "fstype": "9p",
+                   "allowed": False, "blocked": True, "allow_env": "ALLOW_MNT_SESSION"}
+        with tempfile.TemporaryDirectory() as directory, \
+             mock.patch.object(launch.workdir, "state", return_value=blocked), \
+             mock.patch.object(launch.shutil, "which", return_value="/usr/bin/codex"), \
+             mock.patch.object(launch, "execute") as execute, \
+             mock.patch("sys.stderr", new_callable=io.StringIO) as stderr, \
+             mock.patch("sys.stdout", new_callable=io.StringIO) as stdout:
+            for extra in ([], ["--dry-run"]):
+                with mock.patch.object(sys, "argv", ["launch.py", "codex", "--root", directory, *extra]):
+                    self.assertEqual(launch.main(), 2)
+            with mock.patch.object(sys, "argv", ["launch.py", "codex", "--root", directory, "--probe"]):
+                launch.main()
+        self.assertIn("BLOCKED (D17)", stderr.getvalue())
+        self.assertIn('"blocked": true', stdout.getvalue())
+        self.assertEqual(execute.call_count, 1, "only the version probe may start")
 
     def test_real_child_preserves_argv_stdin_cwd_and_exit_code(self):
         """Shell metacharacters stay literal, .env is not sourced, and exit 7 survives."""

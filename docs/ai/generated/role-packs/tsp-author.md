@@ -338,7 +338,7 @@ Both gates are **active** (severity error). A derived project not yet ready to c
 <!-- END SOURCE docs/ai/rules/endpoint-surface.md -->
 
 
-<!-- SOURCE docs/ai/rules/environment.md SHA256 036d8a3222bb40aede6acc7716a16f19b4307ec095438c8db444b86fcf1daca3 -->
+<!-- SOURCE docs/ai/rules/environment.md SHA256 3a5b1921cd93c5a4d5a5da24b06a71a15a8e30747865aa6553dbaa3e4e547bac -->
 
 # Environment specification (source of truth)
 
@@ -357,6 +357,8 @@ Bash on Linux / macOS / WSL2 Ubuntu — the **tested/recommended** path. Native 
 | git | present | `git --version` |
 | GitHub CLI | present in the chosen host runtime | `gh --version` |
 | **Claude Code CLI** | WSL2/Linux/macOS → `which claude` is `/home/...` or `/usr/...` (never `/mnt/c/...`); native Windows → Windows-native install, Git Bash on PATH | install: `npm i -g @anthropic-ai/claude-code`, or the native Windows installer |
+| Codex CLI (OPTIONAL) | when Codex is used: installed in the same environment as the checkout (native Windows or WSL), project hooks trusted with `/hooks` | `codex --version`; `python scripts/ai/hook_check.py codex` |
+| Sandbox dependencies (Linux/WSL2) | `bubblewrap` and `socat` when the Claude Code sandbox is used (D20) | `command -v bwrap`, `command -v socat` |
 | **oasdiff** | on PATH (breaking-change gate) | `oasdiff --version` |
 | Docker (OPTIONAL) | only for containerized Prism / proxy parity | `docker info` |
 
@@ -396,6 +398,25 @@ Bash on Linux / macOS / WSL2 Ubuntu — the **tested/recommended** path. Native 
 - **Propose-then-apply (after confirm):** `npm ci`, `cp .env.example .env`, create skeleton dirs, `/plugins install`, `nvm install`, install oasdiff, create a feature branch off fresh `main`.
 - **Ask explicitly:** writing secrets, force ops, deleting files, enabling branch protection, pushing.
 - **Forbidden in `/doctor`:** committing, `git push`, pushing to `main`, printing secrets, editing `spec/`.
+
+## Protection layers (D19, D20)
+
+- **Deny rules are UX protection, not a security boundary.** `permissions.deny` in
+  `.claude/settings.json` (`Read(/**/.env)` …) stops Claude's built-in file tools; a
+  shell command (`cat`, `node -e "require('fs').readFileSync('.env')"`) is outside
+  them, and Codex does not read them at all. Never describe a secret as protected
+  because a deny rule exists.
+- **The boundary is the OS sandbox.** Claude Code: the Bash/PowerShell sandbox on
+  Linux/WSL2 needs `bubblewrap` and `socat`; without them commands run unsandboxed
+  unless `sandbox.failIfUnavailable` is set. Docker does not run inside it. The
+  contract template keeps it opt-in until its own pilot (Prism mock on localhost,
+  oasdiff, TypeSpec; P08c decision, D20); enable it per project in
+  `.claude/settings.local.json`. Native
+  Windows has no Claude Code sandbox. Codex: `--sandbox read-only|workspace-write`
+  (`scripts/ai/launch.py`).
+- **Hooks are policy, in both runtimes.** D14/D17 and the protected-file guard run as
+  Claude hooks (`.claude/settings.json`) and Codex hooks (`.codex/hooks.json`, active
+  only after `/hooks` review); see `docs/ai/hooks.md`.
 
 ## P04 runtime transition
 

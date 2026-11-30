@@ -1,5 +1,7 @@
 """D17 fixtures: a session on a Windows drive mounted into WSL is blocked without permission."""
 
+import io
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -95,6 +97,37 @@ class WorkdirCliTests(unittest.TestCase):
             self.assertIn("Move checklist", "".join(call.args[0] for call in stdout.write.call_args_list))
         finally:
             workdir.state = original
+
+    def run_codex(self, payload: bytes, report=None, error: Exception | None = None):
+        """Run the Codex hook with a fake state; return (exit code, parsed JSON or None)."""
+        def fake(root):
+            if error:
+                raise error
+            return report
+        with mock.patch.object(workdir, "state", fake), \
+             mock.patch.object(sys, "argv", ["workdir.py", "--hook", "--runtime", "codex"]), \
+             mock.patch.object(sys, "stdin", mock.Mock(buffer=io.BytesIO(payload))), \
+             mock.patch("sys.stdout", new_callable=io.StringIO) as stdout:
+            code = workdir.main()
+        text = stdout.getvalue()
+        return code, (json.loads(text) if text.strip() else None)
+
+    def test_codex_hook_blocks_prompt_and_tool_with_json(self):
+        """D19: Codex gets a JSON decision with exit 0 (PowerShell rewrites exit 2)."""
+        blocked = check("/mnt/d/shop")
+        code, reply = self.run_codex(b'{"hook_event_name": "UserPromptSubmit", "prompt": "x"}', blocked)
+        self.assertEqual((0, "block"), (code, reply["decision"]))
+        self.assertIn("ALLOW_MNT_SESSION=1 codex", reply["reason"])
+        code, reply = self.run_codex(b'{"hook_event_name": "PreToolUse", "tool_name": "Bash"}', blocked)
+        self.assertEqual("deny", reply["hookSpecificOutput"]["permissionDecision"])
+        allowed = check("/mnt/d/shop", {"ALLOW_MNT_SESSION": "1"})
+        self.assertEqual((0, None), self.run_codex(b'{"hook_event_name": "UserPromptSubmit"}', allowed))
+        self.assertEqual((0, None), self.run_codex(b"not json", check("/home/dev/shop")))
+
+    def test_codex_hook_internal_error_blocks(self):
+        code, reply = self.run_codex(b"{}", error=RuntimeError("boom"))
+        self.assertEqual((0, "block"), (code, reply["decision"]))
+        self.assertIn("boom", reply["reason"])
 
 
 if __name__ == "__main__":

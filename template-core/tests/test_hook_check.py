@@ -247,5 +247,87 @@ class HookExecutionTests(unittest.TestCase):
         self.assertEqual("block", self.run_from_backend(handler, self.other, str(node_dir)))
 
 
+def codex_handler(script: str, node: bool = False) -> dict:
+    """A D19-compliant Codex handler for one script."""
+    root = '"$(git rev-parse --show-toplevel)/' + script + '"'
+    args = " --runtime codex" if node else " --hook --runtime codex"
+    posix = ("node " if node else '"${AI_PYTHON:-python3}" ') + root + args + " || exit 2"
+    windows = ("node " if node else "python3 ") + root + args + "; if (-not $?) { exit 2 }"
+    return {"type": "command", "command": posix, "commandWindows": windows, "timeout": 30}
+
+
+CODEX = {"hooks": {
+    "UserPromptSubmit": [{"hooks": [codex_handler("scripts/ai/workdir.py")]}],
+    "PreToolUse": [
+        {"matcher": "^(Bash|apply_patch)$", "hooks": [codex_handler("scripts/policy/guard.mjs", node=True),
+                                                       codex_handler("scripts/policy/guard.py")]},
+        {"matcher": "*", "hooks": [codex_handler("scripts/ai/workdir.py")]}]}}
+
+
+class CodexHooksTests(unittest.TestCase):
+    """D19: .codex/hooks.json style and parity with the Claude policy hooks."""
+
+    def codes(self, document: dict, settings: dict | None = COMPLIANT) -> set[str]:
+        return {item["code"] for item in hook_check.check_codex_hooks(document, settings)}
+
+    def handler(self, document: dict, event: str, group: int, index: int) -> dict:
+        return document["hooks"][event][group]["hooks"][index]
+
+    def test_compliant_codex_hooks_pass_with_parity(self):
+        self.assertEqual(hook_check.check_codex_hooks(CODEX, COMPLIANT), [])
+        self.assertEqual(hook_check.check_codex_hooks(CODEX), [])
+
+    def test_each_form_defect_is_reported(self):
+        cases = {
+            "missing-command": lambda h: h.pop("commandWindows"),
+            "fail-open": lambda h: h.update(command=h["command"].replace(" || exit 2", "")),
+            "codex-protocol": lambda h: h.update(command=h["command"].replace(" --runtime codex", "")),
+            "relative-path": lambda h: h.update(command=h["command"].replace(
+                '"$(git rev-parse --show-toplevel)/scripts', '"scripts')),
+            "bare-python": lambda h: h.update(command=h["command"].replace('"${AI_PYTHON:-python3}"', "python")),
+            "posix-syntax": lambda h: h.update(commandWindows='"${AI_PYTHON:-python3}" ' + h["commandWindows"]),
+            "missing-timeout": lambda h: h.pop("timeout"),
+            "claude-field": lambda h: h.update(onFailure="block"),
+        }
+        for code, damage in cases.items():
+            document = copy.deepcopy(CODEX)
+            damage(self.handler(document, "PreToolUse", 0, 1))
+            self.assertIn(code, self.codes(document), code)
+
+    def test_parity_and_matcher_coverage(self):
+        document = copy.deepcopy(CODEX)
+        document["hooks"]["PreToolUse"][0]["hooks"].pop(1)
+        self.assertIn("codex-parity", self.codes(document))
+        document = copy.deepcopy(CODEX)
+        document["hooks"]["PreToolUse"][0]["matcher"] = "^Bash$"
+        self.assertIn("codex-matcher", self.codes(document))
+        document = copy.deepcopy(CODEX)
+        document["hooks"]["PreToolUse"][1]["matcher"] = "^(Bash|apply_patch)$"
+        self.assertIn("codex-matcher", self.codes(document), "a gate on every Claude tool covers every Codex tool")
+        document = copy.deepcopy(CODEX)
+        del document["hooks"]["UserPromptSubmit"]
+        self.assertIn("codex-parity", self.codes(document))
+        self.assertIn("invalid-hooks", self.codes({"hooks": []}))
+
+    def test_cli(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / ".codex").mkdir()
+            (root / ".claude").mkdir()
+            (root / ".claude/settings.json").write_text(json.dumps(COMPLIANT), encoding="utf-8")
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(hook_check.main(["--root", directory, "codex"]), 2)
+            (root / ".codex/hooks.json").write_text(json.dumps(CODEX), encoding="utf-8")
+            with redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(hook_check.main(["--root", directory, "codex"]), 0)
+            self.assertIn("PASS: Codex hooks", out.getvalue())
+            broken = copy.deepcopy(CODEX)
+            del broken["hooks"]["UserPromptSubmit"]
+            (root / ".codex/hooks.json").write_text(json.dumps(broken), encoding="utf-8")
+            with redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(hook_check.main(["--root", directory, "codex"]), 1)
+            self.assertIn("codex-parity", out.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

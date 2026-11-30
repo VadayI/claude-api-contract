@@ -12,6 +12,12 @@ from core_paths import contained
 from core_sync import safe_name
 from schema import load_json, check_schema, validate, catalog_links
 
+# D19: tekst roli zamiast sandbox_mode (Codex ignoruje go w pliku agenta).
+CODEX_READ_ONLY = ("Codex: this agent file cannot enforce read-only. Read-only is guaranteed only by "
+                   "`scripts/ai/launch.py codex --read-only` (--sandbox read-only) or by the read-only sandbox "
+                   "of the parent session; otherwise follow the rule above and do not edit files.\n")
+
+
 
 def read_source(root: Path, name: str) -> str:
     """Read a repo-contained UTF-8 source, rejecting escapes and symlinks.
@@ -95,11 +101,12 @@ def outputs(root: Path) -> dict[str, str]:
         )
         if metadata.get("read_only", role == "reviewer"):
             instructions += "Read-only: never modify code, notes, plans or settings. Return findings only.\n"
+        # D19: sandbox_mode w pliku agenta Codex nie działa; read-only gwarantuje tylko sandbox sesji.
+        codex_instructions = instructions + (CODEX_READ_ONLY if metadata.get("read_only", role == "reviewer") else "")
         generated[f".codex/agents/{role}.toml"] = (
             f"name = {json.dumps(role)}\n"
             f"description = {json.dumps('Project ' + role + ' role; follows the neutral contract.')}\n"
-            + ('sandbox_mode = "read-only"\n' if metadata.get("read_only", role == "reviewer") else "")
-            + f"developer_instructions = {json.dumps(instructions)}\n"
+            + f"developer_instructions = {json.dumps(codex_instructions)}\n"
         )
         tools = "Read, Glob, Grep" if metadata.get("read_only", role == "reviewer") else "Read, Glob, Grep, Write, Edit, Bash"
         generated[f".claude/agents/{role}.md"] = (

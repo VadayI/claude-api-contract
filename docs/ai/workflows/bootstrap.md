@@ -65,4 +65,6 @@ Read `env-detect.json`: `platform_tier`, `node_supported`, `gh.authenticated`. H
 PR the missing pieces only; re-run `npm run validate`; reconcile `endpoints.json` with `openapi.yml`.
 
 ## After
+If the user works with Codex: start `codex` in the project root, accept the project trust prompt, run `/hooks` and review/trust the project hooks; `PreToolUse` and `UserPromptSubmit` must show **Active** (unreviewed hooks are skipped silently). Then `python scripts/ai/hook_check.py codex` must pass. Report whether the user confirmed this; never mark it done yourself.
+
 Suggest `/synthesize-brief` (if no `PROJECT.md`) → `/preflight` → first resource via the pipeline.
