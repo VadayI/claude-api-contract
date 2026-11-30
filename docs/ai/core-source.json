@@ -10,7 +10,7 @@
     },
     "docs/ai/git-lifecycle.md": {
       "ownership": "template",
-      "sha256": "66f480dccdac20a8fba66e61fca1cbb70eea80ce88c86fe4a3f41afbe636d197"
+      "sha256": "ea8dd28633f66948f11c9f98c643a69b9325783cdf7a808c32e7e8b8c4361688"
     },
     "docs/ai/hooks.md": {
       "ownership": "template",
@@ -86,7 +86,7 @@
     },
     "scripts/ai/git_release.py": {
       "ownership": "template",
-      "sha256": "38422af6047ad4d04b9bfad701e987ecf426bcadcb3eb90fa4889e379856b12e"
+      "sha256": "b4d1df8e473d8d7190b7853aba67f688843b5939041501f4341b3eb77ac97132"
     },
     "scripts/ai/hook_check.py": {
       "ownership": "template",
@@ -188,7 +188,7 @@
   "pin_status": "local",
   "schema_version": 1,
   "source_kind": "local",
-  "source_manifest_digest": "d435210d2e262998f3d97f1bd60c3f49efcfc152f0ca88e1825490c1ef49155e",
+  "source_manifest_digest": "3e3fe1ee1c8edf85dff680373a57d1176241dc576f38bd146390c16bd73722b0",
   "source_path": "template-core",
   "source_repository": "https://github.com/VadayI/claude-api-contract.git",
   "version": "0.2.0-dev"

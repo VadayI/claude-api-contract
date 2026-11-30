@@ -128,7 +128,7 @@ class ReleaseTests(LifecycleFixture):
         self.assertEqual(self.remote_tag("v0.1.0"), self.head())
         self.assertEqual(self.state()["repos"][SLUG]["releases"]["v0.1.0"]["notes"], done["notes"])
         again = rel.release(self.repo, version="0.1.0", mode="github")
-        self.assertEqual((again["state"], again["url"]), (rel.RELEASED, done["url"]))
+        self.assertEqual((again["state"], again["url"], again["notes_since"]), (rel.RELEASED, done["url"], None))
 
     def test_bump_notes_since_previous_tag(self):
         """--bump follows the latest remote tag; notes list only newer first-parent commits."""
@@ -149,6 +149,38 @@ class ReleaseTests(LifecycleFixture):
         self.assertIn("- fix: two (#2)", plan["notes"])
         self.assertNotIn("feat: task", plan["notes"])
         self.assertIn("compare/", plan["notes"])
+
+    def test_notes_start_from_newest_tag_in_main_history(self):
+        """A newer tag outside main raises the version floor but does not start the notes."""
+        self.merged_main()
+        old_main = self.head()
+        rel.release(self.repo, version="0.4.0", mode="github")
+        self.git("switch", "--quiet", "-c", "side", "origin/main")
+        self.write("side.txt", "side\n")
+        self.git("add", "side.txt")
+        self.git("commit", "--quiet", "-m", "feat: side only")
+        self.git("push", "--quiet", "origin", "side:refs/heads/side")
+        self.run_git(self.bare, "tag", "v2.0.0", self.head())
+        self.run_git(self.bare, "branch", "-D", "side")
+        self.git("switch", "--quiet", "main")
+        self.git("branch", "-D", "side")
+        self.git("switch", "--quiet", "-c", "fix/three", "origin/main")
+        head = self.task_commit("src/three.py")
+        body = self.base / "body.md"
+        number = gl.share(self.repo, "fix: three", body, False)["pr"]["number"]
+        self.set_checks(head, build="pass")
+        self.merge_elsewhere(number, "merge")
+        self.git("fetch", "--quiet", "origin")
+        self.git("switch", "--quiet", "main")
+        self.git("merge", "--quiet", "--ff-only", "origin/main")
+        plan = rel.release(self.repo, bump="patch", dry_run=True, mode="github")
+        self.assertEqual((plan["tag"], plan["previous"], plan["notes_since"]), ("v2.0.1", "v2.0.0", "v0.4.0"))
+        self.assertIn("v2.0.0", plan["warnings"][0])
+        self.assertIn("- fix: three (#2)", plan["notes"])
+        self.assertNotIn("feat: task", plan["notes"])
+        self.assertNotIn("side only", plan["notes"])
+        self.assertIn("compare/v0.4.0...v2.0.1", plan["notes"])
+        self.assertNotEqual(old_main, self.head())
 
     def state_with_commit_checks(self, sha: str, **runs: str) -> None:
         """Declare check runs of one commit (used when no PR produced it)."""

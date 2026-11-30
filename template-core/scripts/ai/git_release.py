@@ -6,8 +6,10 @@ changes, the local base equals the remote tip, the tip's checks PASS (GitHub mod
 the required checks of the PR that produced the tip, else the commit's check runs;
 local mode: a runner result for exactly that commit and tree), and the new version
 is a valid semver above the latest remote ``vX.Y.Z`` tag. The first tag needs an
-explicit ``--version``. Notes come from the first-parent commits since the previous
-tag unless ``--notes-file`` is given. ``--dry-run`` stops after the checks.
+explicit ``--version``. Notes come from the first-parent commits since the newest
+version tag that is in the history of the tip (a newer tag outside that history only
+raises the version floor and adds a warning), unless ``--notes-file`` is given.
+``--dry-run`` stops after the checks.
 
 The annotated tag is pushed without force and confirmed with ``ls-remote``; the
 GitHub release is then created with ``gh release create --verify-tag``. Each step is
@@ -82,12 +84,25 @@ def latest_version_tag(tags: dict[str, str]) -> str | None:
     return max(versions)[1] if versions else None
 
 
+def notes_base(root: Path, tags: dict[str, str], head: str, tag: str) -> str | None:
+    """Newest ``vX.Y.Z`` tag (other than ``tag``) whose commit is in the history of ``head``.
+
+    A tag on a commit outside that history (another branch, rewritten history) must not
+    start the notes range: ``that..head`` would list everything since the merge base.
+    A commit that is not present locally is not an ancestor of ``head`` either.
+    """
+    reachable = {name: oid for name, oid in tags.items()
+                 if name != tag and gl.is_ancestor(root, oid, head)}
+    return latest_version_tag(reachable)
+
+
 def release_notes(root: Path, previous: str | None, head: str, tag: str, repo: str | None,
-                  pr_titles: dict[str, tuple[int, str]]) -> str:
+                  pr_titles: dict[str, tuple[int, str]], previous_name: str | None = None) -> str:
     """Markdown notes from first-parent commits ``previous..head`` grouped by commit type.
 
     Args:
         previous: Commit of the previous release tag, or ``None`` for the first release.
+        previous_name: That tag's name for the compare link (default: the commit).
         pr_titles: ``{merge commit: (PR number, title)}`` from GitHub, when available.
     """
     spec = f"{previous}..{head}" if previous else head
@@ -127,7 +142,7 @@ def release_notes(root: Path, previous: str | None, head: str, tag: str, repo: s
     if not total:
         lines += ["No changes since the previous release.", ""]
     if previous and repo:
-        lines.append(f"Full changelog: https://github.com/{repo}/compare/{previous}...{tag}")
+        lines.append(f"Full changelog: https://github.com/{repo}/compare/{previous_name or previous}...{tag}")
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -242,14 +257,20 @@ def release(start: Path, version: str | None = None, bump: str | None = None, no
         raise gl.LifecycleError(f"Checks for {head[:12]} are {checks.get('status')} ({checks.get('source')}"
                                 + (f": {checks['reason']}" if checks.get("reason") else "")
                                 + "); a release needs PASS")
-    previous_commit = tags.get(previous) if previous and previous != tag else None
+    since = notes_base(root, tags, head, tag)
+    warnings = []
+    newest = latest_version_tag({name: oid for name, oid in tags.items() if name != tag})
+    if newest and newest != since:
+        warnings.append(f"Latest tag {newest} ({tags[newest][:12]}) is not in the history of {base}; "
+                        f"notes start from {since or 'the first commit'}.")
     titles = {(pr.get("mergeCommit") or {}).get("oid"): (pr["number"], pr.get("title") or "")
               for pr in recent if pr.get("state") == "MERGED" and pr.get("mergeCommit")}
     if notes_file is not None:
         notes = notes_file.read_text(encoding="utf-8")
     else:
-        notes = release_notes(root, previous_commit, head, tag, provider.repo, titles)
+        notes = release_notes(root, tags.get(since), head, tag, provider.repo, titles, since)
     result = {"tag": tag, "commit": head, "base": base, "remote": remote, "previous": previous,
+              "notes_since": since, **({"warnings": warnings} if warnings else {}),
               "checks": checks, "notes": notes, "tag_pushed": bool(existing)}
     if dry_run:
         return {**result, "state": RELEASE_READY,

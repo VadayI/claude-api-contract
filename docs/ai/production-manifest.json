@@ -476,7 +476,7 @@
     "docs/ai/core-source.json": {
       "legacy_sha256": "5de06cd00720fd7ca7d2a0b157800496d7bee75fb5408361b9cedba3082daaf2",
       "ownership": "template",
-      "sha256": "9bc1e518845cb09eb8c044775518b7857f6da3d5ef6f16933482e836e1cb9dcd"
+      "sha256": "4a3716742815a1fa866e52ae32d90cedf80609fce5663bf9f5e1ecec26d8d127"
     },
     "docs/ai/decisions/0001-portable-family-core.md": {
       "legacy_sha256": "567e08c653342cb641461f0e1b6ed23bc73c9dd00cf629f8e10a6c14e2d550d9",
@@ -497,7 +497,7 @@
     },
     "docs/ai/git-lifecycle.md": {
       "ownership": "template",
-      "sha256": "66f480dccdac20a8fba66e61fca1cbb70eea80ce88c86fe4a3f41afbe636d197"
+      "sha256": "ea8dd28633f66948f11c9f98c643a69b9325783cdf7a808c32e7e8b8c4361688"
     },
     "docs/ai/hooks.md": {
       "ownership": "template",
@@ -789,7 +789,7 @@
     },
     "scripts/ai/git_release.py": {
       "ownership": "template",
-      "sha256": "38422af6047ad4d04b9bfad701e987ecf426bcadcb3eb90fa4889e379856b12e"
+      "sha256": "b4d1df8e473d8d7190b7853aba67f688843b5939041501f4341b3eb77ac97132"
     },
     "scripts/ai/hook_check.py": {
       "ownership": "template",
@@ -996,7 +996,7 @@
     "template-core/docs/ai/core-manifest.json": {
       "legacy_sha256": "ff6be8fa87f16f5ddbe62e38e2b493191e91f86b857d693ef18b9222cd73eb19",
       "ownership": "template",
-      "sha256": "d435210d2e262998f3d97f1bd60c3f49efcfc152f0ca88e1825490c1ef49155e"
+      "sha256": "3e3fe1ee1c8edf85dff680373a57d1176241dc576f38bd146390c16bd73722b0"
     },
     "template-core/docs/ai/decisions/0001-portable-family-core.md": {
       "legacy_sha256": "567e08c653342cb641461f0e1b6ed23bc73c9dd00cf629f8e10a6c14e2d550d9",
@@ -1005,7 +1005,7 @@
     },
     "template-core/docs/ai/git-lifecycle.md": {
       "ownership": "template",
-      "sha256": "66f480dccdac20a8fba66e61fca1cbb70eea80ce88c86fe4a3f41afbe636d197"
+      "sha256": "ea8dd28633f66948f11c9f98c643a69b9325783cdf7a808c32e7e8b8c4361688"
     },
     "template-core/docs/ai/hooks.md": {
       "ownership": "template",
@@ -1096,7 +1096,7 @@
     },
     "template-core/scripts/ai/git_release.py": {
       "ownership": "template",
-      "sha256": "38422af6047ad4d04b9bfad701e987ecf426bcadcb3eb90fa4889e379856b12e"
+      "sha256": "b4d1df8e473d8d7190b7853aba67f688843b5939041501f4341b3eb77ac97132"
     },
     "template-core/scripts/ai/hook_check.py": {
       "ownership": "template",
@@ -1229,7 +1229,7 @@
     },
     "template-core/tests/test_git_release.py": {
       "ownership": "template",
-      "sha256": "eb504d0103ce37f238fa1480a95ef6ada9777936a2d1cc03ed3e0130862ccf7f"
+      "sha256": "566a5ce73129b7016ed3e8fff888ba205d431c9ce073533cef8f2eefea4b15a1"
     },
     "template-core/tests/test_hook_check.py": {
       "ownership": "template",
