@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "description": "Template source repositories (origin remote). In these the D14 guard is inactive; every other checkout is a derived project whose template-delivered files are read-only for agents.",
+  "repositories": [
+    "github.com/VadayI/claude-api-contract",
+    "github.com/VadayI/claude-django",
+    "github.com/VadayI/claude-react-mui"
+  ]
+}

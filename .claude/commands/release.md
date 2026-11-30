@@ -30,13 +30,18 @@ Optional `$ARGUMENTS`: the target version `vX.Y.Z`. If empty, derive it from the
    - rename `## [Unreleased]` → `## [vX.Y.Z] — <date>` (the per-PR human fragments);
    - run `oasdiff changelog <prev-tag> openapi.yml` to **verify/augment** — add any wire change the fragments missed, flag breaking items + the bump (`oasdiff` is the safety net, not the sole source);
    - open a fresh empty `## [Unreleased]`.
-   Update `docs/api/INDEX.md` if endpoints changed.
+   Update `docs/api/INDEX.md` if endpoints changed. These edits land through a normal
+   PR; the release itself tags only the merged, pushed `main`.
 
-4. **Tag + push the tag** (not main):
+4. **Tag + GitHub release (G9, user command only).** First the plan, then — after the
+   user confirms the version — the release:
    ```bash
-   git tag vX.Y.Z
-   git push origin vX.Y.Z
+   python scripts/ai/git_lifecycle.py release --version X.Y.Z --dry-run
+   python scripts/ai/git_lifecycle.py release --version X.Y.Z
    ```
-   Optionally `gh release create vX.Y.Z --notes-file <changelog-excerpt>`.
+   It refuses unless `main` equals the remote tip, the tree has no tracked changes
+   and the tip's checks PASS; the tag must be a semver above the latest `vX.Y.Z`.
+   Notes default to the commits since the previous tag. Never `git tag` + `git push`
+   by hand: pre-push accepts a tag only from this procedure.
 
 5. Report the tag, the raw URL consumers will pin, and the bump rationale.

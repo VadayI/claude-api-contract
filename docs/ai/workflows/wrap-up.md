@@ -24,8 +24,10 @@ allowance notice goes into the session record's Limitations.
    `git_lifecycle.py commit --path <task path> ... --message ...` (other staged
    entries stay staged); for exact hunks stage them and add `--staged`. A refused
    commit keeps everything; report it instead of blanket staging.
-4. `git_lifecycle.py verify` reports the exact candidate's evidence (local runner
-   result, bound to pre-push, or required PR checks). `git_lifecycle.py share
+4. `git_lifecycle.py verify` reports the exact candidate's evidence (a full-profile
+   local runner result, or required PR checks). Pre-push runs only the fast check
+   subset (D12); the full runner is the user's — give the command
+   (`AI_PREPUSH_PROFILE=full git push` or `scripts/ai/runner.py ...`). `git_lifecycle.py share
    --title ... --body-file ...` pushes the task branch without force and creates or
    updates its single PR, confirming the remote head. After the commit,
    `python scripts/ai/session_context.py --root . --check` must PASS so another

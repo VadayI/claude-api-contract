@@ -27,6 +27,17 @@ class CommittedSettingsTests(unittest.TestCase):
     def test_settings_pass_the_core_style_check(self):
         self.assertEqual([], hook_check.check_settings(SETTINGS))
 
+    def test_d14_template_guard_is_wired_fail_closed_on_edits(self):
+        """P08b: the D14 hook sits on the edit matcher, in the standard shell form, fail-closed."""
+        group = next(group for group in SETTINGS["hooks"]["PreToolUse"]
+                     if group["matcher"] == "Write|Edit|NotebookEdit|Bash|PowerShell")
+        guard = [hook for hook in group["hooks"] if "template_guard.py" in hook.get("command", "")]
+        self.assertEqual(1, len(guard))
+        self.assertEqual('"${AI_PYTHON:-python3}" "$CLAUDE_PROJECT_DIR/scripts/ai/template_guard.py" --hook',
+                         guard[0]["command"])
+        self.assertEqual("block", guard[0]["onFailure"])
+        self.assertTrue((ROOT / "scripts/ai/template_guard.py").is_file())
+
     def test_policies_are_fail_closed_and_advisory_hooks_are_not(self):
         guard = SETTINGS["hooks"]["PreToolUse"][0]
         self.assertEqual("Write|Edit|NotebookEdit|Bash|PowerShell", guard["matcher"])

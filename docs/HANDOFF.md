@@ -2,6 +2,14 @@
 
 > Rolling snapshot. Read FIRST when joining the project; updated LAST at end of session (`/handoff` or `/wrap-up`).
 
+## 2026-11-29 — P08b Git lifecycle: release, one branch, template guard, 1200 lines
+
+Branch `chore/p08b-git-lifecycle` from `main`. Nothing is merged (D01).
+
+- `git_lifecycle.py release` (G9), one working branch per repository (D13), `template_guard.py` hook for template-delivered files (D14, local decisions in `docs/decisions/`), fast pre-push profile (D12, `AI_PREPUSH_PROFILE=full` for the whole catalog).
+- This session: `docs/sessions/20261129T183815Z-claude-84604d.md`.
+- Next: publish, manual acceptance in a live Claude Code session, merge on command; then P08c.
+
 ## 2026-11-17 — Q02 hook reliability (D18, D25, D26)
 
 Branch `chore/q02-hook-reliability` from `main`. Nothing is merged (D01).

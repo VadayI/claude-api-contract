@@ -10,11 +10,11 @@
     },
     "docs/ai/git-lifecycle.md": {
       "ownership": "template",
-      "sha256": "65c00868b3b3c9c6b64a0f9b726523bb9d5e7e6278cbc5c03a7841f13862aca4"
+      "sha256": "ea8dd28633f66948f11c9f98c643a69b9325783cdf7a808c32e7e8b8c4361688"
     },
     "docs/ai/hooks.md": {
       "ownership": "template",
-      "sha256": "2bdf825f3a20504c849527af935422a49fa06b678fc0ca23e9df7963f7350199"
+      "sha256": "25c5d9b6d8e920ccd2b4d03b9f190fb5a0240e3905aa3296f228df4a603be2e4"
     },
     "docs/ai/launchers.md": {
       "ownership": "template",
@@ -82,7 +82,11 @@
     },
     "scripts/ai/git_lifecycle.py": {
       "ownership": "template",
-      "sha256": "f227ec4d113b7806d924dbb4a3958fda010a85277ec030d621ae4726766454ad"
+      "sha256": "4610e8a0019e7d2b77a846ebc8bdd3924c9eb4b0c3f32224babd7a9cddb73d4f"
+    },
+    "scripts/ai/git_release.py": {
+      "ownership": "template",
+      "sha256": "b4d1df8e473d8d7190b7853aba67f688843b5939041501f4341b3eb77ac97132"
     },
     "scripts/ai/hook_check.py": {
       "ownership": "template",
@@ -114,7 +118,7 @@
     },
     "scripts/ai/runner.py": {
       "ownership": "template",
-      "sha256": "a28a5ec59db8efc1132557a251a2149f6b19b08a483564c0ad02526ec345b2c2"
+      "sha256": "ca084a6e7959e5abf54ab0b7d4ae2cc10de863a9bd4e635e2571b67db51875a7"
     },
     "scripts/ai/runner_caps.py": {
       "ownership": "template",
@@ -127,6 +131,10 @@
     "scripts/ai/session_context.py": {
       "ownership": "template",
       "sha256": "bb9d2927a628b125fbc52cf1c15ea0e5979fb1acaeeac5cf505a77c50156ce6f"
+    },
+    "scripts/ai/template_guard.py": {
+      "ownership": "template",
+      "sha256": "e148956f194656a109f3aafc0ad02f5e35a9dd86277f57de2158d3e04ed94dbc"
     },
     "scripts/ai/workdir.py": {
       "ownership": "template",
@@ -171,12 +179,16 @@
     "templates/ai/schemas/run-context.schema.json": {
       "ownership": "template",
       "sha256": "5f5a84216b5a8aca8d64c49704bb88b1413f6e506c3c81bf2f8dcdc05e863383"
+    },
+    "templates/ai/template-sources.json": {
+      "ownership": "template",
+      "sha256": "e1e88dea24ddefd74942bdd9158f56b7e64a655a741be8e5bc726562e855e334"
     }
   },
   "pin_status": "local",
   "schema_version": 1,
   "source_kind": "local",
-  "source_manifest_digest": "ab913797f81181f3d56eea14e5a2b01556523dbc76940b3d60863cac55f0da50",
+  "source_manifest_digest": "3e3fe1ee1c8edf85dff680373a57d1176241dc576f38bd146390c16bd73722b0",
   "source_path": "template-core",
   "source_repository": "https://github.com/VadayI/claude-api-contract.git",
   "version": "0.2.0-dev"

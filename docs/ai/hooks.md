@@ -51,6 +51,36 @@ project settings file is only read from that directory). `Read(/**/.env)` covers
 at any depth of the project; `Read(/**/secrets/**)` covers every `secrets/` directory.
 Deny rules are a usability guard, not a security boundary (D20).
 
+## Template-delivered files (D14)
+
+In a project created from a template, agents do not change what the template
+delivered. `scripts/ai/template_guard.py --hook` reads every delivery manifest present
+(`docs/ai/production-manifest.json`, `templates/ai/instruction-delivery.json`,
+`docs/ai/delivery-manifest.json`, the core pin `docs/ai/core-source.json`) and blocks a
+`Write`/`Edit`/`NotebookEdit` or `apply_patch` on any path marked
+`"ownership": "template"`, on the manifests themselves and on
+`templates/ai/template-sources.json`. `mixed` and `project` entries (settings,
+`CLAUDE.md`, `AGENTS.md`, Makefile) and seed inputs stay editable. Local decisions go to
+`docs/decisions/`. Template updates run through the delivery scripts, which the hook
+does not see. An unreadable manifest blocks edits (fail-closed) but not other tools.
+
+The guard is inactive in the template repositories themselves: when the `origin`
+remote is listed in `templates/ai/template-sources.json` (an `upstream` remote pointing
+at the template does not count). Because `.claude/settings.json` is delivered to
+derived projects unchanged, D14 uses this hook and no `Edit(...)` deny rules: a deny
+rule in the shared settings would also block template development, and deny cannot be
+lifted by a local settings file.
+
+```json
+{"type": "command",
+ "command": "\"${AI_PYTHON:-python3}\" \"$CLAUDE_PROJECT_DIR/scripts/ai/template_guard.py\" --hook",
+ "onFailure": "block", "statusMessage": "Checking template-owned files (D14)..."}
+```
+
+It sits on the `PreToolUse` matcher `Write|Edit|NotebookEdit|Bash|PowerShell`.
+`python scripts/ai/template_guard.py status` reports template/derived mode and the
+protected paths; `check PATH...` answers for single paths.
+
 ## Known limits
 
 - **`Stop` / `SubagentStop` stay fail-open.** `onFailure` does not apply there, so the

@@ -979,6 +979,30 @@
     },
     "scripts/runtime-state.mjs": {
       "ownership": "template"
+    },
+    "scripts/ai/git_release.py": {
+      "ownership": "template"
+    },
+    "scripts/ai/template_guard.py": {
+      "ownership": "template"
+    },
+    "templates/ai/template-sources.json": {
+      "ownership": "template"
+    },
+    "template-core/scripts/ai/git_release.py": {
+      "ownership": "template"
+    },
+    "template-core/scripts/ai/template_guard.py": {
+      "ownership": "template"
+    },
+    "template-core/templates/ai/template-sources.json": {
+      "ownership": "template"
+    },
+    "template-core/tests/test_git_release.py": {
+      "ownership": "template"
+    },
+    "template-core/tests/test_template_guard.py": {
+      "ownership": "template"
     }
   },
   "schema_version": 1

@@ -98,7 +98,7 @@ class GitHookTests(unittest.TestCase):
             self.assertEqual(runner.call_count, 2)
             candidates = [call.args[0][call.args[0].index("--candidate") + 1] for call in runner.call_args_list]
             self.assertEqual(candidates, [first, second])
-        with self.assertRaisesRegex(ValueError, "Tag push"):
+        with self.assertRaisesRegex(ValueError, "Tag push requires the separate release procedure"):
             git_hooks.pre_push(Path("C:/fixture"), [("refs/tags/v1", first, "refs/tags/v1", zero)], "origin")
         with self.assertRaisesRegex(ValueError, "Malformed"):
             git_hooks.ref_updates("HEAD bad refs/heads/main also-bad\n")
@@ -187,6 +187,55 @@ class GitHookTests(unittest.TestCase):
                 ["git", "-C", str(root), "config", "--local", "--get", "core.hooksPath"]
             ).decode().strip()
             self.assertEqual(observed, "custom/hooks")
+
+
+class PushProfileAndReleaseTagTests(unittest.TestCase):
+    """P08b: fast pre-push profile by default (D12) and tags only from the release procedure."""
+
+    commit = "d" * 40
+    zero = "0" * 40
+
+    def fake_git(self, main_tip: str):
+        """Git stand-in: branch and tag refs resolve to ``commit``; remote main is ``main_tip``."""
+        def fake(_root: Path, *args: str) -> bytes:
+            if args[0] == "ls-remote":
+                return f"{main_tip}\trefs/heads/main\n".encode()
+            if args[-1].endswith("^{commit}"):
+                return (self.commit + "\n").encode()
+            raise AssertionError(args)
+        return fake
+
+    def push(self, updates: list, environ: dict, main_tip: str | None = None) -> mock.Mock:
+        """Run pre_push with mocked Git/runner; return the runner mock."""
+        with mock.patch.dict(git_hooks.os.environ, environ, clear=False), mock.patch.object(
+                git_hooks, "git", side_effect=self.fake_git(main_tip or self.commit)), mock.patch.object(
+                git_hooks, "assert_candidate_tooling"), mock.patch.object(
+                git_hooks.subprocess, "run", return_value=mock.Mock(returncode=0)) as runner, mock.patch.object(
+                git_hooks.sys, "stderr"):
+            self.assertEqual(git_hooks.pre_push(Path("fixture"), updates, "origin"), 0)
+        return runner
+
+    def test_branch_push_runs_fast_subset_unless_full_is_requested(self):
+        branch = [("refs/heads/feat", self.commit, "refs/heads/feat", "a" * 40)]
+        argv = self.push(branch, {"AI_PREPUSH_PROFILE": ""}).call_args.args[0]
+        self.assertEqual([argv[i + 1] for i, item in enumerate(argv) if item == "--only"],
+                         list(git_hooks.FAST_CHECKS))
+        argv = self.push(branch, {"AI_PREPUSH_PROFILE": "full"}).call_args.args[0]
+        self.assertNotIn("--only", argv)
+        with mock.patch.dict(git_hooks.os.environ, {"AI_PREPUSH_PROFILE": "quick"}):
+            with self.assertRaisesRegex(ValueError, "must be fast or full"):
+                git_hooks.pre_push(Path("fixture"), branch, "origin")
+
+    def test_tag_only_from_release_procedure_at_remote_main_tip(self):
+        tag = [("refs/tags/v1.0.0", "e" * 40, "refs/tags/v1.0.0", self.zero)]
+        self.assertEqual(self.push(tag, {"AI_RELEASE_TAG": "v1.0.0"}).call_count, 0)
+        for environ, tip, existing in (({}, None, self.zero), ({"AI_RELEASE_TAG": "v2.0.0"}, None, self.zero),
+                                       ({"AI_RELEASE_TAG": "v1.0.0"}, "f" * 40, self.zero),
+                                       ({"AI_RELEASE_TAG": "v1.0.0"}, None, "a" * 40)):
+            with self.subTest(environ=environ, tip=tip, existing=existing):
+                updates = [("refs/tags/v1.0.0", "e" * 40, "refs/tags/v1.0.0", existing)]
+                with self.assertRaisesRegex(ValueError, "release procedure|remote main tip"):
+                    self.push(updates, {"AI_RELEASE_TAG": "", **environ}, tip)
 
 
 if __name__ == "__main__":

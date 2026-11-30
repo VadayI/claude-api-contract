@@ -94,6 +94,12 @@
             ],
             "onFailure": "block",
             "statusMessage": "Checking protected-file edit policy..."
+          },
+          {
+            "type": "command",
+            "command": "\"${AI_PYTHON:-python3}\" \"$CLAUDE_PROJECT_DIR/scripts/ai/template_guard.py\" --hook",
+            "onFailure": "block",
+            "statusMessage": "Checking template-owned files (D14)..."
           }
         ]
       },
@@ -158,5 +164,5 @@
       }
     ]
   },
-  "_last_reviewed": "2026-11-17"
+  "_last_reviewed": "2026-11-29"
 }

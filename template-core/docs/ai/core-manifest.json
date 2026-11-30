@@ -3,7 +3,7 @@
   "files": {
     "README.md": {
       "ownership": "template",
-      "sha256": "4aa431f4c3a3fbf2c27edcf185ab06b32514f65d226b904d75b83dbc1641d19f"
+      "sha256": "ae989b498755a03631b036b1957e05f20a20636f1fa3e4b48140e7bca996f310"
     },
     "core.json": {
       "ownership": "template",
@@ -19,11 +19,11 @@
     },
     "docs/ai/git-lifecycle.md": {
       "ownership": "template",
-      "sha256": "65c00868b3b3c9c6b64a0f9b726523bb9d5e7e6278cbc5c03a7841f13862aca4"
+      "sha256": "ea8dd28633f66948f11c9f98c643a69b9325783cdf7a808c32e7e8b8c4361688"
     },
     "docs/ai/hooks.md": {
       "ownership": "template",
-      "sha256": "2bdf825f3a20504c849527af935422a49fa06b678fc0ca23e9df7963f7350199"
+      "sha256": "25c5d9b6d8e920ccd2b4d03b9f190fb5a0240e3905aa3296f228df4a603be2e4"
     },
     "docs/ai/launchers.md": {
       "ownership": "template",
@@ -95,7 +95,11 @@
     },
     "scripts/ai/git_lifecycle.py": {
       "ownership": "template",
-      "sha256": "f227ec4d113b7806d924dbb4a3958fda010a85277ec030d621ae4726766454ad"
+      "sha256": "4610e8a0019e7d2b77a846ebc8bdd3924c9eb4b0c3f32224babd7a9cddb73d4f"
+    },
+    "scripts/ai/git_release.py": {
+      "ownership": "template",
+      "sha256": "b4d1df8e473d8d7190b7853aba67f688843b5939041501f4341b3eb77ac97132"
     },
     "scripts/ai/hook_check.py": {
       "ownership": "template",
@@ -131,7 +135,7 @@
     },
     "scripts/ai/runner.py": {
       "ownership": "template",
-      "sha256": "a28a5ec59db8efc1132557a251a2149f6b19b08a483564c0ad02526ec345b2c2"
+      "sha256": "ca084a6e7959e5abf54ab0b7d4ae2cc10de863a9bd4e635e2571b67db51875a7"
     },
     "scripts/ai/runner_caps.py": {
       "ownership": "template",
@@ -144,6 +148,10 @@
     "scripts/ai/session_context.py": {
       "ownership": "template",
       "sha256": "bb9d2927a628b125fbc52cf1c15ea0e5979fb1acaeeac5cf505a77c50156ce6f"
+    },
+    "scripts/ai/template_guard.py": {
+      "ownership": "template",
+      "sha256": "e148956f194656a109f3aafc0ad02f5e35a9dd86277f57de2158d3e04ed94dbc"
     },
     "scripts/ai/workdir.py": {
       "ownership": "template",
@@ -189,9 +197,13 @@
       "ownership": "template",
       "sha256": "5f5a84216b5a8aca8d64c49704bb88b1413f6e506c3c81bf2f8dcdc05e863383"
     },
+    "templates/ai/template-sources.json": {
+      "ownership": "template",
+      "sha256": "e1e88dea24ddefd74942bdd9158f56b7e64a655a741be8e5bc726562e855e334"
+    },
     "tests/fake_gh.py": {
       "ownership": "template",
-      "sha256": "666d2ad96561db12ea7d14bdd07f411dd36128da4c98e991f92e35ec0205f57e"
+      "sha256": "251db1cbe1d1ca1aa402c089335489b08c7e4b4c49cbf1defcabba37c3e14665"
     },
     "tests/test_adapters.py": {
       "ownership": "template",
@@ -207,7 +219,11 @@
     },
     "tests/test_git_lifecycle.py": {
       "ownership": "template",
-      "sha256": "1a58595e415dc57225afd075ca83944fec722b3faba8f6f562ef9d978d0840f0"
+      "sha256": "b113ad972de694eb881d4903077fbdb37c30dd1f2543f1748df1c598d1b70dd6"
+    },
+    "tests/test_git_release.py": {
+      "ownership": "template",
+      "sha256": "566a5ce73129b7016ed3e8fff888ba205d431c9ce073533cef8f2eefea4b15a1"
     },
     "tests/test_hook_check.py": {
       "ownership": "template",
@@ -231,7 +247,7 @@
     },
     "tests/test_runner.py": {
       "ownership": "template",
-      "sha256": "eabadf8ecef080684792cf1866324e0b5b1d4d51f37864d6c94b24f58de9db57"
+      "sha256": "78cd2a0b255c108e893a4a33587013423af7901b7d1018429b4e9deb6f220d76"
     },
     "tests/test_schema.py": {
       "ownership": "template",
@@ -240,6 +256,10 @@
     "tests/test_session_context.py": {
       "ownership": "template",
       "sha256": "06b7343210af4f13ce6bf46b1265f09e835931b9d085c3b217623d3b9c306709"
+    },
+    "tests/test_template_guard.py": {
+      "ownership": "template",
+      "sha256": "e7f5f86fedb063d3b9ac4882b92c813bd5cd3d4c7374cd0f1c4a2327a8d2c34a"
     },
     "tests/test_workdir.py": {
       "ownership": "template",

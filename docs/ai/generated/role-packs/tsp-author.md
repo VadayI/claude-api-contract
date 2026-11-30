@@ -424,7 +424,7 @@ Python 3.13+ stdlib tooling and both Claude/Codex launchers are delivered locall
 <!-- END SOURCE docs/ai/rules/examples-validation.md -->
 
 
-<!-- SOURCE docs/ai/rules/git-operations.md SHA256 96cedc13a769a0cb2980e66edbaef407c43d3f519ec1065fedb3e3f4c4cd0bfa -->
+<!-- SOURCE docs/ai/rules/git-operations.md SHA256 51190e56b93a81b482f1e929116511efc0bbab7a7da7c9aff4a716f5b1c306ee -->
 
 # Git operations (PR-only, GitHub is the source of truth)
 
@@ -434,6 +434,8 @@ Python 3.13+ stdlib tooling and both Claude/Codex launchers are delivered locall
 2. **One logical change per PR.** A contract change and its regenerated `openapi.yml` go together in the same commit (drift gate).
 3. **Conventional-ish branch names:** `feat/<resource>`, `fix/<thing>`, `chore/<thing>`, `docs/<thing>`.
 4. **Run git from the host shell when the repo is on `/mnt/...`** (WSL2 bind-mount quirk); never remove index.lock automatically, regardless of size or age.
+5. **One working branch per repository (D13).** Do not start a new branch while another is open (`MERGE_PENDING`, `CLEANUP_PENDING`, or unmerged local commits). `git_lifecycle.py commit` and `share` refuse with the list of open branches; finish the previous one — merge on the user's command and `cleanup` to `MERGED / CLEANED` — first. No stacked branches.
+6. **Template-delivered files are read-only in a derived project (D14).** Paths a delivery manifest marks `ownership: template` (rules, agents, commands, skills, `docs/ai`, template scripts) are blocked for agent edits by the `template_guard.py` hook; record local decisions in `docs/decisions/`, change the template in its own repository. Template repositories themselves are exempt (`templates/ai/template-sources.json`).
 
 ## Commit hygiene
 
@@ -442,7 +444,7 @@ Python 3.13+ stdlib tooling and both Claude/Codex launchers are delivered locall
 
 ## Releases
 
-- Releases are **git tags** `vX.Y.Z` (`docs/ai/rules/versioning.md`), created via `/release` after all gates are green. Tags are pushed; `main` is moved only by merged PRs.
+- Releases are **git tags** `vX.Y.Z` (`docs/ai/rules/versioning.md`), created via `/release` after all gates are green, with `git_lifecycle.py release` (G9) on the user's command. Tags are pushed only by that procedure; `main` is moved only by merged PRs.
 
 ## PR checklist (enforced by review)
 
@@ -453,7 +455,7 @@ Python 3.13+ stdlib tooling and both Claude/Codex launchers are delivered locall
 
 ## Session finalization
 
-Authorized commit/push/PR proceed with exact task-owned paths after real checks, through `python scripts/ai/git_lifecycle.py` (`inspect`, `commit --path`, `verify`, `share`, `merge --pr N --expect-head SHA`, `cleanup`; docs/ai/git-lifecycle.md). Merge requires a new explicit user command; releases/tags/deploy remain separate. Preserve foreign staged/unstaged/untracked files, refs, stash and worktrees. No automatic stash, reset, clean or force push. Pending PR is MERGE_PENDING.
+Authorized commit/push/PR proceed with exact task-owned paths after real checks, through `python scripts/ai/git_lifecycle.py` (`inspect`, `commit --path`, `verify`, `share`, `merge --pr N --expect-head SHA`, `cleanup`; docs/ai/git-lifecycle.md). Merge requires a new explicit user command; a release (`release`, G9) is a separate user command and deploy stays outside. Pre-push runs only the fast check subset (D12); the full catalog is the user's (`AI_PREPUSH_PROFILE=full git push` or `scripts/ai/runner.py`). Preserve foreign staged/unstaged/untracked files, refs, stash and worktrees. No automatic stash, reset, clean or force push. Pending PR is MERGE_PENDING.
 
 <!-- END SOURCE docs/ai/rules/git-operations.md -->
 
@@ -858,7 +860,7 @@ Regenerate on demand with `/verify`.
 <!-- END SOURCE docs/ai/rules/verification.md -->
 
 
-<!-- SOURCE docs/ai/rules/versioning.md SHA256 d8542372ef69b0f3654fe64bec3161517c3be644b1e1237e8cdde8bb1eef4e75 -->
+<!-- SOURCE docs/ai/rules/versioning.md SHA256 aaba4bd80e2e077a7677acada16bfac4fe08e983ed62e4501bfbbf9f69038622 -->
 
 # Versioning & delivery (semver on git tags)
 
@@ -889,7 +891,7 @@ Each consumer runs a `scripts/check_contract_sync.sh` that pulls `openapi.yml@CO
 
 ## Releasing (this repo)
 
-Use `/release [version]`: rebuild `openapi.yml`, run all gates, update `CHANGELOG.md` (oasdiff changelog), tag, push the tag. Never tag a contract that is RED on any gate.
+Use `/release [version]`: rebuild `openapi.yml`, run all gates, update `CHANGELOG.md` (oasdiff changelog) through a PR, then tag with `python scripts/ai/git_lifecycle.py release --version X.Y.Z` (G9: semver tag + GitHub release of the verified `main` tip; docs/ai/git-lifecycle.md). Never tag a contract that is RED on any gate.
 
 > Activate the `contract-versioning` skill for the release + consumer-pinning recipe.
 
