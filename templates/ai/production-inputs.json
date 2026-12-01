@@ -1063,6 +1063,96 @@
     },
     "template-core/tests/test_onboarding_inventory.py": {
       "ownership": "template"
+    },
+    "scripts/ai/onboarding_isolation.py": {
+      "ownership": "template"
+    },
+    "scripts/ai/onboarding_probe.py": {
+      "ownership": "template"
+    },
+    "template-core/scripts/ai/onboarding_isolation.py": {
+      "ownership": "template"
+    },
+    "template-core/scripts/ai/onboarding_probe.py": {
+      "ownership": "template"
+    },
+    "template-core/templates/ai/onboarding/runtime.json": {
+      "ownership": "template"
+    },
+    "template-core/templates/ai/schemas/isolation-report.schema.json": {
+      "ownership": "template"
+    },
+    "template-core/tests/fixtures/onboarding/inspect/bind-docker-sock.json": {
+      "ownership": "template"
+    },
+    "template-core/tests/fixtures/onboarding/inspect/bind-propagation-rshared.json": {
+      "ownership": "template"
+    },
+    "template-core/tests/fixtures/onboarding/inspect/bind-socket-dir.json": {
+      "ownership": "template"
+    },
+    "template-core/tests/fixtures/onboarding/inspect/cap-add-device.json": {
+      "ownership": "template"
+    },
+    "template-core/tests/fixtures/onboarding/inspect/context.json": {
+      "ownership": "template"
+    },
+    "template-core/tests/fixtures/onboarding/inspect/env-name-proxy.json": {
+      "ownership": "template"
+    },
+    "template-core/tests/fixtures/onboarding/inspect/foreign-volume.json": {
+      "ownership": "template"
+    },
+    "template-core/tests/fixtures/onboarding/inspect/host-namespaces.json": {
+      "ownership": "template"
+    },
+    "template-core/tests/fixtures/onboarding/inspect/image-inspect.json": {
+      "ownership": "template"
+    },
+    "template-core/tests/fixtures/onboarding/inspect/internal-network.json": {
+      "ownership": "template"
+    },
+    "template-core/tests/fixtures/onboarding/inspect/network-container.json": {
+      "ownership": "template"
+    },
+    "template-core/tests/fixtures/onboarding/inspect/no-flags.json": {
+      "ownership": "template"
+    },
+    "template-core/tests/fixtures/onboarding/inspect/positive-exited.json": {
+      "ownership": "template"
+    },
+    "template-core/tests/fixtures/onboarding/inspect/positive.json": {
+      "ownership": "template"
+    },
+    "template-core/tests/fixtures/onboarding/inspect/privileged.json": {
+      "ownership": "template"
+    },
+    "template-core/tests/fixtures/onboarding/inspect/probe-positive.json": {
+      "ownership": "template"
+    },
+    "template-core/tests/fixtures/onboarding/inspect/restart-userns-host.json": {
+      "ownership": "template"
+    },
+    "template-core/tests/fixtures/onboarding/inspect/unconfined.json": {
+      "ownership": "template"
+    },
+    "template-core/tests/fixtures/onboarding/inspect/version.json": {
+      "ownership": "template"
+    },
+    "template-core/tests/fixtures/onboarding/inspect/volume-rw.json": {
+      "ownership": "template"
+    },
+    "template-core/tests/onboarding_inspect_capture.py": {
+      "ownership": "template"
+    },
+    "template-core/tests/test_onboarding_isolation.py": {
+      "ownership": "template"
+    },
+    "templates/ai/onboarding/runtime.json": {
+      "ownership": "template"
+    },
+    "templates/ai/schemas/isolation-report.schema.json": {
+      "ownership": "template"
     }
   },
   "schema_version": 1

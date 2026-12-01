@@ -3,19 +3,24 @@
 Every command works inside one private *run directory* created by
 ``inventory`` in the system temporary directory (``mkdtemp``, mode 0700, with a
 marker file). The target project itself is only read; nothing is written to it
-by ``inventory`` or ``export-plan``. Later commands (isolation, report, apply)
-are added in further P10 blocks.
+by any command. ``isolation-plan`` writes the Docker scripts the *user* runs
+(the agent never runs Docker, P10-2); ``isolation-check`` judges the saved
+``docker inspect`` before the runner may start. Report and apply follow in
+further P10 blocks.
 
 Exit codes follow ``readiness.py``: 0 — done/PASS, 1 — FAIL (for example
 export limits exceeded), 2 — NOT_VERIFIED or invalid input.
 
     python scripts/ai/onboarding.py inventory --target ~/src/foreign
     python scripts/ai/onboarding.py export-plan --run-dir <run> [--mode worktree] [--materialize]
+    python scripts/ai/onboarding.py isolation-plan --run-dir <run>
+    python scripts/ai/onboarding.py isolation-check --run-dir <run> [--inspect <file>] [--image-inspect <file>] [--probe <file>]
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -24,6 +29,7 @@ import tempfile
 
 import onboarding_export as oe
 import onboarding_inventory as oi
+import onboarding_isolation as iso
 
 MARKER = ".onboarding-run"
 RUN_FILE = "run.json"
@@ -121,6 +127,91 @@ def command_export_plan(args: argparse.Namespace) -> int:
     return EXIT[planned["status"]]
 
 
+def write_text(path: Path, text: str, mode: int = 0o600) -> None:
+    """Write a text file into the run directory (UTF-8, LF), replacing an older one."""
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0)
+    descriptor = os.open(path, flags, mode)
+    with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(text)
+
+
+def command_isolation_plan(args: argparse.Namespace) -> int:
+    """Stage the export and write the isolation plan and its bash/PowerShell scripts."""
+    try:
+        run, _ = open_run_dir(args.run_dir)
+        planned = iso.isolation_plan(run, run / "export")
+    except (ValueError, OSError, json.JSONDecodeError, KeyError) as error:
+        print(f"onboarding: {error}", file=sys.stderr)
+        return 2
+    write_json(run / "isolation-plan.json", planned)
+    result = {"plan": str(run / "isolation-plan.json"), "status": planned["status"], "reasons": planned["reasons"],
+              "run_id": planned["run_id"]}
+    if planned["status"] == "PASS":
+        (run / "docker").mkdir(mode=0o700, exist_ok=True)
+        (run / "isolation").mkdir(mode=0o700, exist_ok=True)
+        scripts = {}
+        for shell, suffix in (("bash", "sh"), ("powershell", "ps1")):
+            for phase, text in iso.render(planned, run, shell).items():
+                path = run / "isolation" / f"{phase}.{suffix}"
+                write_text(path, text, 0o700)
+                scripts.setdefault(shell, {})[phase] = str(path)
+        result.update(scripts=scripts, stage=planned["stage"],
+                      next=["run prepare", "onboarding.py isolation-check --run-dir <run>",
+                            "run only after PASS", "onboarding.py isolation-check --run-dir <run> --probe "
+                            + str(run / iso.FILES["probe"]), "cleanup"])
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    return EXIT[planned["status"]]
+
+
+def read_input(path: Path) -> tuple[object, str]:
+    """Read one JSON input (BOM tolerated, as PowerShell 5 writes it) and its SHA-256."""
+    data = Path(path).read_bytes()
+    return json.loads(data.decode("utf-8-sig")), hashlib.sha256(data).hexdigest()
+
+
+def command_isolation_check(args: argparse.Namespace) -> int:
+    """Judge the created runner (and optionally the probe output); gate the start."""
+    try:
+        run, _ = open_run_dir(args.run_dir)
+        plan = iso.verify_plan(json.loads((run / "isolation-plan.json").read_text(encoding="utf-8")))
+        default = {key: run / Path(*value.split("/")) for key, value in iso.FILES.items()}
+        chosen = {"inspect": args.inspect or default["inspect"],
+                  "image_inspect": args.image_inspect or default["image_inspect"],
+                  "context": args.context or default["context"], "version": args.version or default["version"]}
+        if args.probe:
+            chosen["probe"] = args.probe
+        inputs, sources = {}, {}
+        for key, path in chosen.items():
+            explicit = getattr(args, key, None) or key in ("inspect", "probe")
+            if not Path(path).is_file():
+                if explicit:
+                    raise ValueError(f"{key} file not found: {path}")
+                continue
+            inputs[key], sources[key] = read_input(path)
+        document = iso.report(plan, inputs["inspect"], inputs.get("image_inspect"), inputs.get("context"),
+                              inputs.get("version"), inputs.get("probe"), sources)
+    except (ValueError, OSError, json.JSONDecodeError, KeyError) as error:
+        print(f"onboarding: {error}", file=sys.stderr)
+        return 2
+    name = "isolation-report.json" if document["phase"] == "pre-start" else "isolation-report-run.json"
+    write_json(run / name, document)
+    gate = default["gate"]
+    if document["phase"] == "pre-start" and document["verdict"] == "PASS" and document["container"].get("id"):
+        # Bramka startu: identyfikator dokładnie tego kontenera, który przeszedł kontrolę.
+        write_text(gate, document["container"]["id"] + "\n")
+    elif gate.exists():
+        gate.unlink()
+    result = {"report": str(run / name), "phase": document["phase"], "verdict": document["verdict"],
+              "counts": document["counts"], "engine": document.get("engine", {}),
+              "failed": [f"{item['id']}:{item.get('code', '')}" for item in document["conditions"]
+                         if item["status"] == "FAIL"],
+              "not_verified": [f"{item['id']}:{item.get('code', '')}" for item in document["conditions"]
+                               if item["status"] == "NOT_VERIFIED"],
+              "start_allowed": gate.exists()}
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    return EXIT[document["verdict"]]
+
+
 def main(argv: list[str] | None = None) -> int:
     """Parse the command line and dispatch one onboarding command.
 
@@ -136,6 +227,17 @@ def main(argv: list[str] | None = None) -> int:
     export.add_argument("--mode", choices=("revision", "worktree"), default="revision")
     export.add_argument("--materialize", action="store_true", help="copy the planned files into <run>/export")
     export.set_defaults(handler=command_export_plan)
+    isolation = commands.add_parser("isolation-plan", help="write Docker scripts for an isolated run (user executes)")
+    isolation.add_argument("--run-dir", type=Path, required=True)
+    isolation.set_defaults(handler=command_isolation_plan)
+    check = commands.add_parser("isolation-check", help="check docker inspect of the created runner before start")
+    check.add_argument("--run-dir", type=Path, required=True)
+    check.add_argument("--inspect", type=Path, help="docker inspect of the runner (default: <run>/docker/runner-inspect.json)")
+    check.add_argument("--image-inspect", type=Path, help="docker image inspect of the probe image")
+    check.add_argument("--context", type=Path, help="docker context inspect")
+    check.add_argument("--version", type=Path, help="docker version --format '{{json .}}'")
+    check.add_argument("--probe", type=Path, help="probe output after the gated start (post-run check)")
+    check.set_defaults(handler=command_isolation_check)
     args = parser.parse_args(argv)
     if sys.version_info < (3, 13):
         parser.error("Python 3.13+ is required")

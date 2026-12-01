@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "description": "Trusted runtime of an isolated onboarding probe (P10, plan sections 6.1-6.2). Images are pinned by digest; refresh the digests deliberately and re-capture the inspect fixtures.",
+  "probe_image": {
+    "name": "python:3.13-slim",
+    "digest": "sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7",
+    "pinned": "2026-12-01"
+  },
+  "loader_image": {
+    "name": "busybox",
+    "digest": "sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4",
+    "pinned": "2026-12-01"
+  },
+  "runtime": "runc",
+  "user": "10001:10001",
+  "volume_target": "/work",
+  "project_dir": "/work/project",
+  "probe_path": "/work/probe/onboarding_probe.py",
+  "entrypoint": "python",
+  "tmpfs": {
+    "/tmp": "rw,noexec,nosuid,nodev,size=64m,mode=1777"
+  },
+  "limits": {
+    "memory": "512m",
+    "memory_bytes": 536870912,
+    "cpus": "1",
+    "nano_cpus": 1000000000,
+    "pids": 256
+  },
+  "env": {
+    "HOME": "/tmp",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "env_allowlist": [
+    "HOME",
+    "HOSTNAME",
+    "LANG",
+    "LC_ALL",
+    "TZ",
+    "TMPDIR",
+    "PYTHONDONTWRITEBYTECODE",
+    "PYTHONUNBUFFERED",
+    "PYTHONPYCACHEPREFIX"
+  ],
+  "timeout_seconds": 120
+}
