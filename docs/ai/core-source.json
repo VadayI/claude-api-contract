@@ -112,6 +112,26 @@
       "ownership": "template",
       "sha256": "81402423c6ace5ac586954f567d07740d0fa2c668b512fc4a753270ac1f93ebc"
     },
+    "scripts/ai/onboarding.py": {
+      "ownership": "template",
+      "sha256": "e17572b82afce5f1fa83d6924ec02c826fad6db3eaa0229337b2098d2189790c"
+    },
+    "scripts/ai/onboarding_export.py": {
+      "ownership": "template",
+      "sha256": "8ed6c633cb9f06f55b2e9d9a00a1160c5c745f4da2fc6877d318cc7bbd1c9502"
+    },
+    "scripts/ai/onboarding_git.py": {
+      "ownership": "template",
+      "sha256": "f85a2545c78712deefe95ff776a1b793904a21f859129430a5961165d6c20543"
+    },
+    "scripts/ai/onboarding_inventory.py": {
+      "ownership": "template",
+      "sha256": "cc8ae7da9efaba7710613a705e524a43c65c62a6aa3665a2ecd7d07455e2153a"
+    },
+    "scripts/ai/onboarding_markers.py": {
+      "ownership": "template",
+      "sha256": "3f7bf215874497908457667f5ec4a370e6c38460b844508ccafc685f2301b02f"
+    },
     "scripts/ai/project_state.py": {
       "ownership": "template",
       "sha256": "aad2453cd9289ef1bf92aee6374d7ebbc658c80952596c3b29bd69428b6683b9"
@@ -176,6 +196,14 @@
       "ownership": "template",
       "sha256": "2834173a6436d6fd6615cd442488e05efc16bed2b42817b62411712a4860f31a"
     },
+    "templates/ai/schemas/onboarding-export-plan.schema.json": {
+      "ownership": "template",
+      "sha256": "b2e52fbadf97201aaf52a3be5876e214a309ec951999823128d608bf7b1d3d0e"
+    },
+    "templates/ai/schemas/onboarding-inventory.schema.json": {
+      "ownership": "template",
+      "sha256": "c111d0856bc44ee9e866eba4bcfb6322a368c66f265f7f1b9a0c142f60476c30"
+    },
     "templates/ai/schemas/project.schema.json": {
       "ownership": "template",
       "sha256": "0bf6611fd243a4b14a4441d1674df2c25bc1f80a3605b06d2369db33adb1f0bd"
@@ -192,7 +220,7 @@
   "pin_status": "local",
   "schema_version": 1,
   "source_kind": "local",
-  "source_manifest_digest": "5bd046c06946d27665276a815d6ea82013edd52526ad8329165ffe6b6081910c",
+  "source_manifest_digest": "88675d93a04bc2026ae00e2af787677f432ff952c54cb6e6e055a7b5bd2f09be",
   "source_path": "template-core",
   "source_repository": "https://github.com/VadayI/claude-api-contract.git",
   "version": "0.2.0-dev"

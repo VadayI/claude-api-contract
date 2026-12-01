@@ -1009,6 +1009,60 @@
     },
     "template-core/tests/test_template_guard.py": {
       "ownership": "template"
+    },
+    "scripts/ai/onboarding.py": {
+      "ownership": "template"
+    },
+    "scripts/ai/onboarding_export.py": {
+      "ownership": "template"
+    },
+    "scripts/ai/onboarding_git.py": {
+      "ownership": "template"
+    },
+    "scripts/ai/onboarding_inventory.py": {
+      "ownership": "template"
+    },
+    "scripts/ai/onboarding_markers.py": {
+      "ownership": "template"
+    },
+    "template-core/scripts/ai/onboarding.py": {
+      "ownership": "template"
+    },
+    "template-core/scripts/ai/onboarding_export.py": {
+      "ownership": "template"
+    },
+    "template-core/scripts/ai/onboarding_git.py": {
+      "ownership": "template"
+    },
+    "template-core/scripts/ai/onboarding_inventory.py": {
+      "ownership": "template"
+    },
+    "template-core/scripts/ai/onboarding_markers.py": {
+      "ownership": "template"
+    },
+    "templates/ai/schemas/onboarding-export-plan.schema.json": {
+      "ownership": "template"
+    },
+    "templates/ai/schemas/onboarding-inventory.schema.json": {
+      "ownership": "template"
+    },
+    "template-core/templates/ai/schemas/onboarding-export-plan.schema.json": {
+      "ownership": "template"
+    },
+    "template-core/templates/ai/schemas/onboarding-inventory.schema.json": {
+      "ownership": "template"
+    },
+    "template-core/tests/onboarding_fixtures.py": {
+      "ownership": "template"
+    },
+    "template-core/tests/test_onboarding_export.py": {
+      "ownership": "template"
+    },
+    "template-core/tests/test_onboarding_git.py": {
+      "ownership": "template"
+    },
+    "template-core/tests/test_onboarding_inventory.py": {
+      "ownership": "template"
     }
   },
   "schema_version": 1
