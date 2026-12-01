@@ -1153,6 +1153,45 @@
     },
     "templates/ai/schemas/isolation-report.schema.json": {
       "ownership": "template"
+    },
+    "docs/ai/decisions/0002-project-onboarding.md": {
+      "ownership": "template"
+    },
+    "docs/ai/onboarding.md": {
+      "ownership": "template"
+    },
+    "docs/ai/workflows/project-onboarding.md": {
+      "ownership": "template"
+    },
+    "scripts/ai/onboarding_apply.py": {
+      "ownership": "template"
+    },
+    "scripts/ai/onboarding_report.py": {
+      "ownership": "template"
+    },
+    "template-core/docs/ai/decisions/0002-project-onboarding.md": {
+      "ownership": "template"
+    },
+    "template-core/docs/ai/onboarding.md": {
+      "ownership": "template"
+    },
+    "template-core/scripts/ai/onboarding_apply.py": {
+      "ownership": "template"
+    },
+    "template-core/scripts/ai/onboarding_report.py": {
+      "ownership": "template"
+    },
+    "template-core/templates/ai/schemas/onboarding-plan.schema.json": {
+      "ownership": "template"
+    },
+    "template-core/tests/test_onboarding_apply.py": {
+      "ownership": "template"
+    },
+    "template-core/tests/test_onboarding_report.py": {
+      "ownership": "template"
+    },
+    "templates/ai/schemas/onboarding-plan.schema.json": {
+      "ownership": "template"
     }
   },
   "schema_version": 1

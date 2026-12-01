@@ -64,6 +64,21 @@ class AdapterTests(unittest.TestCase):
         self.assertIn("tools: [Read, Glob, Grep]", rendered[".claude/agents/audit.md"])
         self.assertIn(".agents/skills/custom-procedure/SKILL.md", rendered)
 
+    def test_project_onboarding_skill_description(self):
+        """P10-14: the onboarding skill says it is for projects NOT derived from the template."""
+        self.write("docs/ai/workflows/project-onboarding.md", "Onboarding steps.\n")
+        self.catalog["workflows"]["project-onboarding"] = "docs/ai/workflows/project-onboarding.md"
+        self.save_catalog()
+        rendered = adapters.outputs(self.root)
+        skill = rendered[".agents/skills/project-onboarding/SKILL.md"]
+        self.assertIn("name: project-onboarding\n", skill)
+        self.assertIn("description: Audit a foreign project that is NOT derived from this template", skill)
+        front = skill.split("---")[1]
+        self.assertNotIn("Execute the full project project-onboarding procedure", front)
+        # Prosty YAML: wartość opisu bez ": " (inaczej frontmatter nie parsuje się jako skalar).
+        self.assertNotIn(": ", front.split("description: ", 1)[1])
+        self.assertIn("docs/ai/workflows/project-onboarding.md", rendered[".claude/commands/project-onboarding.md"])
+
     def test_preview_repeat_and_source_update(self):
         """Preview does not write, replay is empty, changed sources refresh owned packs."""
         pending, conflicts = generator.plan(self.root)

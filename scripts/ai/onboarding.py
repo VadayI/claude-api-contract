@@ -5,8 +5,11 @@ Every command works inside one private *run directory* created by
 marker file). The target project itself is only read; nothing is written to it
 by any command. ``isolation-plan`` writes the Docker scripts the *user* runs
 (the agent never runs Docker, P10-2); ``isolation-check`` judges the saved
-``docker inspect`` before the runner may start. Report and apply follow in
-further P10 blocks.
+``docker inspect`` before the runner may start. ``report`` writes ``REPORT.md``,
+its receipt, the ``project.json`` proposal and ``onboarding-plan.json`` into the
+run directory; ``apply --plan`` is the only command that writes into the target,
+and only the reviewed plan (see ``onboarding_apply.py``). No command runs Git
+write operations.
 
 Exit codes follow ``readiness.py``: 0 — done/PASS, 1 — FAIL (for example
 export limits exceeded), 2 — NOT_VERIFIED or invalid input.
@@ -15,6 +18,8 @@ export limits exceeded), 2 — NOT_VERIFIED or invalid input.
     python scripts/ai/onboarding.py export-plan --run-dir <run> [--mode worktree] [--materialize]
     python scripts/ai/onboarding.py isolation-plan --run-dir <run>
     python scripts/ai/onboarding.py isolation-check --run-dir <run> [--inspect <file>] [--image-inspect <file>] [--probe <file>]
+    python scripts/ai/onboarding.py report --run-dir <run> [--ci-mode local|github --maturity <stage>]
+    python scripts/ai/onboarding.py apply --plan <run>/onboarding-plan.json
 """
 
 from __future__ import annotations
@@ -27,9 +32,11 @@ from pathlib import Path
 import sys
 import tempfile
 
+import onboarding_apply as oa
 import onboarding_export as oe
 import onboarding_inventory as oi
 import onboarding_isolation as iso
+import onboarding_report as orep
 
 MARKER = ".onboarding-run"
 RUN_FILE = "run.json"
@@ -212,6 +219,32 @@ def command_isolation_check(args: argparse.Namespace) -> int:
     return EXIT[document["verdict"]]
 
 
+def command_report(args: argparse.Namespace) -> int:
+    """Write REPORT.md, its receipt, the project.json proposal and the apply plan."""
+    try:
+        run, target = open_run_dir(args.run_dir)
+        result = orep.report(run, target, args.ci_mode, args.maturity)
+    except (ValueError, OSError, json.JSONDecodeError, KeyError) as error:
+        print(f"onboarding: {error}", file=sys.stderr)
+        return 2
+    result["next"] = ("review the report and the plan, fill the agent sections in the run copy, "
+                      "run report again, then: onboarding.py apply --plan " + result["plan"])
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    # Konflikt bloku zarządzanego to znalezisko (1); poprawny raport bez konfliktów — 0.
+    return 1 if result["conflicts"] else 0
+
+
+def command_apply(args: argparse.Namespace) -> int:
+    """Apply a reviewed plan to the target (the only write into the target)."""
+    try:
+        result = oa.apply(args.plan)
+    except (ValueError, OSError, json.JSONDecodeError, KeyError) as error:
+        print(f"onboarding: {error}", file=sys.stderr)
+        return 2
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    return oa.EXIT[result["status"]]
+
+
 def main(argv: list[str] | None = None) -> int:
     """Parse the command line and dispatch one onboarding command.
 
@@ -238,6 +271,14 @@ def main(argv: list[str] | None = None) -> int:
     check.add_argument("--version", type=Path, help="docker version --format '{{json .}}'")
     check.add_argument("--probe", type=Path, help="probe output after the gated start (post-run check)")
     check.set_defaults(handler=command_isolation_check)
+    report = commands.add_parser("report", help="write REPORT.md, receipt, project.json proposal and apply plan")
+    report.add_argument("--run-dir", type=Path, required=True)
+    report.add_argument("--ci-mode", choices=orep.CI_MODES, help="user's CI choice (no default)")
+    report.add_argument("--maturity", choices=orep.MATURITY, help="user's maturity choice (no default)")
+    report.set_defaults(handler=command_report)
+    apply = commands.add_parser("apply", help="apply a reviewed onboarding plan to the target")
+    apply.add_argument("--plan", type=Path, required=True)
+    apply.set_defaults(handler=command_apply)
     args = parser.parse_args(argv)
     if sys.version_info < (3, 13):
         parser.error("Python 3.13+ is required")

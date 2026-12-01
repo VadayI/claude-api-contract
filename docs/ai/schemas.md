@@ -22,6 +22,10 @@ non-secret input; the validator does not discover or read real env/credential fi
 CI choice, user-command merge policy (with an optional `git.merge_method`: `merge`,
 `squash` or `rebase`, used by the P08 Git lifecycle), reported-file coordinator policy, maturity,
 contract provenance, documentation map, capabilities and saved deployment map.
+Contract provenance is optional only for `template.kind: adopted` (a foreign
+project taken over by onboarding, P10-7): the schema uses `if`/`else`, and
+`project_links` repeats the rule, so every other kind still fails without it. A
+contract section that is present is checked the same way for every kind.
 There is no default CI selection. Unknown policy keys and enum values fail.
 Project extensions belong in `extensions`; they never grant runtime permissions.
 
@@ -53,10 +57,29 @@ allowed only when all referenced worker rules are delivered. Legacy inventory
 and hidden-rule metadata remain available for the broader P12 migration.
 
 The supported vocabulary is `type`, `const`, `enum`, `required`, `properties`,
-`additionalProperties`, `items`, `minItems`, `uniqueItems`, `minLength`, `pattern`
-and `minimum`, with `$schema`, `title` and `description` annotations. Only JSON
+`additionalProperties`, `items`, `minItems`, `maxItems`, `uniqueItems`,
+`minProperties`, `minLength`, `pattern`, `minimum`, `maximum`, `oneOf`, `anyOf`,
+`allOf`, `not` and `if`/`then`/`else`, with `$schema`, `title` and `description`
+annotations. There is no `$ref`; every schema is self-contained. Only JSON
 object/array/string/integer/boolean/null types are supported. Duplicate keys,
 NaN/Infinity, booleans used as integers, and keywords on incompatible types fail.
+
+## Onboarding (P10)
+
+The onboarding of a foreign project ([onboarding.md](onboarding.md)) writes four
+documents into its private run directory; none of them is committed except the
+files an `apply` plan names:
+
+| Schema | Document | Written by |
+|---|---|---|
+| `onboarding-inventory.schema.json` | `inventory.json`: revision, working tree, stack profiles, 14 zones with sources, execution risks, secret findings (paths only) | `onboarding.py inventory` |
+| `onboarding-export-plan.schema.json` | `export-plan-<mode>.json`: copied entries, exclusions with reasons, quarantined agent configuration, `plan_digest` | `onboarding.py export-plan` |
+| `isolation-report.schema.json` | `isolation-report.json` (pre-start) and `isolation-report-run.json` (post-run): verdict, per-condition status and code, Engine version, input SHA-256, env **names** only | `onboarding.py isolation-check` |
+| `onboarding-plan.schema.json` | `onboarding-plan.json`: each write with the expected target state (`absent` or `sha256:…`), content SHA-256 and run-relative source, sealed by `plan_digest` | `onboarding.py report`, consumed by `apply` |
+
+The schemas have no nullable values (the validator has no union types): an
+absent fact is an omitted field. `apply` additionally restricts paths to a fixed
+allowlist, so a re-sealed plan still cannot write elsewhere.
 
 Check/runner result schemas, launcher integration and downstream delivery are
 integrated (P04/P05/P06); the P07 project-state migration below is in progress.

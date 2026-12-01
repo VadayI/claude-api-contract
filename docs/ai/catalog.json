@@ -388,7 +388,8 @@
     "update-from-template": "docs/ai/workflows/update-from-template.md",
     "template-sync": "docs/ai/workflows/template-sync.md",
     "audit": "docs/ai/workflows/audit.md",
-    "set-language": "docs/ai/workflows/set-language.md"
+    "set-language": "docs/ai/workflows/set-language.md",
+    "project-onboarding": "docs/ai/workflows/project-onboarding.md"
   },
   "legacy_inventory": {
     "agents": 10,

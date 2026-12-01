@@ -16,6 +16,10 @@
       "ownership": "template",
       "sha256": "3152901a1f1002317b5c92fe758c874d2f69fbd7778e3297f46442c18b296e3c"
     },
+    ".agents/skills/project-onboarding/SKILL.md": {
+      "ownership": "template",
+      "sha256": "04ded457c7eb2484895a81d3cb77b9412a61a553855b72b4982d413ccdca9afe"
+    },
     ".agents/skills/set-language/SKILL.md": {
       "ownership": "template",
       "sha256": "a3090ef0dface4f5ff44721162fefa0fc95e66169aedf700864f52fa2ddda7ae"
@@ -59,6 +63,10 @@
     ".claude/commands/handoff.md": {
       "ownership": "template",
       "sha256": "ae674cf2148e55a805f736fac8d1658bc6d07b8620ec309752448ffebdae2988"
+    },
+    ".claude/commands/project-onboarding.md": {
+      "ownership": "template",
+      "sha256": "b8463766401958ce5e2b2db8cbf918044bf214fb9ba8491364e0e5eb8e745d3d"
     },
     ".claude/commands/set-language.md": {
       "ownership": "template",
@@ -189,7 +197,7 @@
   "schema_version": 1,
   "sources": {
     "AGENTS.md": "5043c37340b171610c25f6898058a54b89cee0d28c51373eeb3a5c47d8738e07",
-    "docs/ai/catalog.json": "f543b08af0542febb599085ae482e6320493fa2c4d60b51de51a72e0f9d66cd0",
+    "docs/ai/catalog.json": "2d25db6f9bc87046d10bee09db5b3effbd266874101d6108ccfb4a474d7f30c3",
     "docs/ai/roles/contract-reviewer.md": "e08b7ab9daabbbcab8a1a641a358f66d01fa44229754aa509303faa7b198e95d",
     "docs/ai/roles/tsp-author.md": "0f759da6d71705058bfa9828bac9a0216df416cb439e7d2547e63dd8f7edc318",
     "docs/ai/rules/api-envelope.md": "89e11e34e67ce04de69d2944a0e35f270c13e9f815892574c3b2948cb3ce1db7",
@@ -217,6 +225,7 @@
     "docs/ai/workflows/bootstrap.md": "59a08a923cb1002d871c10bab8157c46a835d7ad8aed6bddea247c35ac7c26b1",
     "docs/ai/workflows/doctor.md": "3eef4c8e123fa24d33fc237c191618b047113f0f9a7dc035ce2ae4dd71bfa6a8",
     "docs/ai/workflows/handoff.md": "a638b752f64b82ee81852bad27d9210c05c28c4c9ce33711728cdd2765434a0c",
+    "docs/ai/workflows/project-onboarding.md": "fbf2f5add7cb8ad71f43dc037f8964cc08eb4edf92421d7eec05fcda12dba542",
     "docs/ai/workflows/set-language.md": "4c228bfee3e09bd589ab59391090f0c3b655ced993d22bf91e5261c421763834",
     "docs/ai/workflows/template-sync.md": "a50c009ca632000d024a31544f06f6554dbd30402d550c7b1d1610044cf77ab8",
     "docs/ai/workflows/update-from-template.md": "055ee34d39e1ce3925e057548b3c79f29ba5d1a7b20e6b0128dc8dc2cad89af1",

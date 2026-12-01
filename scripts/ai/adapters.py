@@ -130,6 +130,10 @@ def outputs(root: Path) -> dict[str, str]:
             "doctor": "Inspect this template project environment and report missing capabilities without repairs.",
             "verify": "Verify a project feature and maintain its real route-based manual verification guide.",
             "wrap-up": "Finalize an authorized project work session with checks, shared memory, commit, push and PR; merge requires a user command.",
+            # P10-14: skill dla obcego projektu; nie mylić z /update-from-template dla projektów pochodnych.
+            "project-onboarding": "Audit a foreign project that is NOT derived from this template - read-only "
+                                  "inventory, controlled export, user-run Docker isolation check and REPORT.md; adapt "
+                                  "only through a reviewed apply plan; never open the session inside the target.",
         }.get(name, f"Execute the full project {name} procedure using available capabilities.")
         generated[f".agents/skills/{name}/SKILL.md"] = (
             f"---\nname: {name}\ndescription: {description}\n---\n\n"

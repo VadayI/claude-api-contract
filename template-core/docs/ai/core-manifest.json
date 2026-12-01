@@ -3,7 +3,7 @@
   "files": {
     "README.md": {
       "ownership": "template",
-      "sha256": "ae989b498755a03631b036b1957e05f20a20636f1fa3e4b48140e7bca996f310"
+      "sha256": "a48647d7fa2252e66519d45c74ea3e449b51bccb3261c3f3647d1d6df8d1bbbb"
     },
     "core.json": {
       "ownership": "template",
@@ -16,6 +16,10 @@
     "docs/ai/decisions/0001-portable-family-core.md": {
       "ownership": "template",
       "sha256": "567e08c653342cb641461f0e1b6ed23bc73c9dd00cf629f8e10a6c14e2d550d9"
+    },
+    "docs/ai/decisions/0002-project-onboarding.md": {
+      "ownership": "template",
+      "sha256": "d2abc55146b020f6f1a6dcce662a849108327e2c8ce5201c62e60d5614022e10"
     },
     "docs/ai/git-lifecycle.md": {
       "ownership": "template",
@@ -41,6 +45,10 @@
       "ownership": "template",
       "sha256": "ef8c7663ea70c194ab22e619f98e4ec3907cc8b7968d7885a3410717ede7e499"
     },
+    "docs/ai/onboarding.md": {
+      "ownership": "template",
+      "sha256": "84a9ab60e028300b035939913daf15bac8f120622e2a826c465e86552aa703b4"
+    },
     "docs/ai/project-state-migration.md": {
       "ownership": "template",
       "sha256": "53db1648c3e7559c09489645e98d1872a466ff4a3bd2a30175e7399dba5a8091"
@@ -55,7 +63,7 @@
     },
     "docs/ai/schemas.md": {
       "ownership": "template",
-      "sha256": "9407e77c2d272fcc397bff349b6c89c6729673820c97647476e87e00589dba6a"
+      "sha256": "6258e51de36dc37abfcf5f16082ed86b96b02c7d841926fd8f64dbf7c0ab25c0"
     },
     "docs/ai/session-continuity.md": {
       "ownership": "template",
@@ -67,7 +75,7 @@
     },
     "scripts/ai/adapters.py": {
       "ownership": "template",
-      "sha256": "7c053c6c9589eaf2e57a0a99b54dc590c6b17d4e4b0ed5aa464cc40cc139e54e"
+      "sha256": "ce1d92695aff84571000053c11fb57296de33aad7f62902098e265addae46184"
     },
     "scripts/ai/contract_policy.py": {
       "ownership": "template",
@@ -131,7 +139,11 @@
     },
     "scripts/ai/onboarding.py": {
       "ownership": "template",
-      "sha256": "1748edaf880c917a4d542cfbdd77c4d9030057add63243143dccffa0ab263809"
+      "sha256": "43834ea5e8f3e0e7d0436ae88918b09ecf0e66c527f465381e0a621c637bde25"
+    },
+    "scripts/ai/onboarding_apply.py": {
+      "ownership": "template",
+      "sha256": "0174f7d875cd280ab186384b6abff439ee70e0be93ea97ca8967a5c67b0e9359"
     },
     "scripts/ai/onboarding_export.py": {
       "ownership": "template",
@@ -157,6 +169,10 @@
       "ownership": "template",
       "sha256": "c776d83aea0365f983f63ae840448e06e20e5773f92d61682dedf5039ba771e3"
     },
+    "scripts/ai/onboarding_report.py": {
+      "ownership": "template",
+      "sha256": "26ce03bbf78cb6a78187bb30af7dabc99c22fc3e86fbea60d9cf9d88c7fa30c2"
+    },
     "scripts/ai/project_state.py": {
       "ownership": "template",
       "sha256": "aad2453cd9289ef1bf92aee6374d7ebbc658c80952596c3b29bd69428b6683b9"
@@ -175,7 +191,7 @@
     },
     "scripts/ai/schema.py": {
       "ownership": "template",
-      "sha256": "d95efdd34565129a77efa1c1870d2a776a657b9edcacbbbd402c75aa5fa9d075"
+      "sha256": "03bf95f5478d5d7c593b920711ebed41947ba1db53d680fc0b1e076d15953aec"
     },
     "scripts/ai/session_context.py": {
       "ownership": "template",
@@ -237,9 +253,13 @@
       "ownership": "template",
       "sha256": "c111d0856bc44ee9e866eba4bcfb6322a368c66f265f7f1b9a0c142f60476c30"
     },
+    "templates/ai/schemas/onboarding-plan.schema.json": {
+      "ownership": "template",
+      "sha256": "b11210f4d75e8733efbe8ccd9b8514552c4777e9cac7b4ef972f2fa8651371f5"
+    },
     "templates/ai/schemas/project.schema.json": {
       "ownership": "template",
-      "sha256": "0bf6611fd243a4b14a4441d1674df2c25bc1f80a3605b06d2369db33adb1f0bd"
+      "sha256": "e9755be928d2434297728ca7bcd00071dc6d6a9293c7c4fefaf382415eabbf6c"
     },
     "templates/ai/schemas/run-context.schema.json": {
       "ownership": "template",
@@ -343,7 +363,7 @@
     },
     "tests/test_adapters.py": {
       "ownership": "template",
-      "sha256": "6d5d71db82eb48841ea2a09d35ca943e838a8996266cbde59dca74471dffc443"
+      "sha256": "8e541a637c1b4602dfa3ff0db4139e8a0db2883335133ae2ad9a33e0fc43e0f0"
     },
     "tests/test_contract_policy.py": {
       "ownership": "template",
@@ -377,6 +397,10 @@
       "ownership": "template",
       "sha256": "00446d33ea5864f2a9057faf92b2196dba49e89d02076f2723a903850fa896bb"
     },
+    "tests/test_onboarding_apply.py": {
+      "ownership": "template",
+      "sha256": "051ce9f3b66b49879ce4a443f6d53a008d401bc53395cfc50544712f747ea832"
+    },
     "tests/test_onboarding_export.py": {
       "ownership": "template",
       "sha256": "e00633c8f602b59312abc705918d293e68e9f82d9210fab307aa6d8f7fbdd446"
@@ -393,6 +417,10 @@
       "ownership": "template",
       "sha256": "41238324e58415b0644aee496467cda50ebca03613bd88d39f4cc38fedfba308"
     },
+    "tests/test_onboarding_report.py": {
+      "ownership": "template",
+      "sha256": "af50766fb3ec07e11201953026a8b1ef4415ffc0b70ec1243c9bde81949b69a6"
+    },
     "tests/test_project_state.py": {
       "ownership": "template",
       "sha256": "bfa5161bf8b2e996b746e880a53a27c9549ce02b37a20ae11b90ce139799b370"
@@ -407,7 +435,7 @@
     },
     "tests/test_schema.py": {
       "ownership": "template",
-      "sha256": "ae515e7b51801c2623ee894d9d0b2e49746a1746f99b3dbfb8385cf985c29ea4"
+      "sha256": "36b964d43445781063484afd97945e418b67206c59bfe82a632188b68ef451b7"
     },
     "tests/test_session_context.py": {
       "ownership": "template",

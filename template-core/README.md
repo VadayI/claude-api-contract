@@ -15,6 +15,11 @@ documentation map, per-session records), with the D17 working-directory gate
 share, merge on the user's command, evidence-based cleanup) is in progress; P08b added
 the G9 release (`scripts/ai/git_release.py`), one working branch per repository (D13)
 and the D14 guard for template-delivered files (`scripts/ai/template_guard.py`).
+P10 adds the onboarding of a foreign project, one that is not derived from a template
+(`scripts/ai/onboarding.py`, [onboarding.md](docs/ai/onboarding.md), [ADR 0002](docs/ai/decisions/0002-project-onboarding.md)):
+read-only inventory through hardened Git, a controlled export, a Docker isolation plan
+the user runs (create → inspect → check → start), an English `REPORT.md` with script-owned
+blocks and a receipt, and `apply --plan`, the only write into the target.
 The 55-step workflow inventory is the static P05 record of the upstream
 workflows at that time; it is not re-derived from current workflow files.
 
@@ -45,9 +50,12 @@ python template-core/scripts/ai/template_guard.py --root . status
 python template-core/scripts/ai/runner.py --repository . --candidate FULL_SHA --base FULL_SHA --catalog template-core/templates/ai/checks/contract.json --output .ai-runtime/results/full.json
 python template-core/scripts/ai/readiness.py profile.json
 python template-core/scripts/ai/readiness.py profile.json --evidence evidence.json
+python template-core/scripts/ai/onboarding.py inventory --target ~/src/foreign
+python template-core/scripts/ai/onboarding.py report --run-dir <run> --ci-mode local --maturity mvp
+python template-core/scripts/ai/onboarding.py apply --plan <run>/onboarding-plan.json
 ```
 
-The first CLI form prints a deterministic checklist, not a readiness verdict.
+The first readiness form prints a deterministic checklist, not a readiness verdict.
 The evidence form returns 0 for READY/READY_WITH_LIMITATIONS, 1 for NOT_READY,
 and 2 for NOT_VERIFIED or invalid configuration. Neither form deploys or starts
 services. Inputs and referenced proof paths must be non-secret.
