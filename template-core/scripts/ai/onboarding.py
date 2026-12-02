@@ -41,6 +41,8 @@ import onboarding_report as orep
 MARKER = ".onboarding-run"
 RUN_FILE = "run.json"
 EXIT = {"PASS": 0, "FAIL": 1, "NOT_VERIFIED": 2}
+# Na Windows os.open bez O_BINARY otwiera deskryptor w trybie tekstowym CRT (LF -> CRLF przy zapisie).
+BINARY = getattr(os, "O_BINARY", 0)
 
 
 def new_run_dir(target: Path) -> Path:
@@ -50,7 +52,7 @@ def new_run_dir(target: Path) -> Path:
     Side effects: Creates the directory (0700), a marker and ``run.json``.
     """
     run = Path(tempfile.mkdtemp(prefix="onboarding-"))
-    descriptor = os.open(run / MARKER, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    descriptor = os.open(run / MARKER, os.O_WRONLY | os.O_CREAT | os.O_EXCL | BINARY, 0o600)
     with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as handle:
         handle.write("onboarding run directory (P10)\n")
     write_json(run / RUN_FILE, {"schema_version": 1, "target": str(Path(target).resolve())})
@@ -78,7 +80,7 @@ def open_run_dir(path: Path) -> tuple[Path, Path]:
 
 def write_json(path: Path, document: dict) -> None:
     """Write a JSON document into the run directory (UTF-8, LF, sorted keys, 0600)."""
-    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0)
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0) | BINARY
     descriptor = os.open(path, flags, 0o600)
     with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(json.dumps(document, sort_keys=True, indent=2, ensure_ascii=False) + "\n")
@@ -136,7 +138,7 @@ def command_export_plan(args: argparse.Namespace) -> int:
 
 def write_text(path: Path, text: str, mode: int = 0o600) -> None:
     """Write a text file into the run directory (UTF-8, LF), replacing an older one."""
-    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0)
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0) | BINARY
     descriptor = os.open(path, flags, mode)
     with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(text)

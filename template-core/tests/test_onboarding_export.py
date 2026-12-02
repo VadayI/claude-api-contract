@@ -57,10 +57,12 @@ class ExportTests(unittest.TestCase):
         """A repository with every kind of exclusion and quarantine."""
         root = self.make({"app/main.py": "print('ok')\n", ".env": "X=1\n", "secrets/k.txt": "k\n",
                           "conf.py": f"KEY = '{fx.FAKE_AWS}'\n", ".claude/settings.json": "{}\n",
-                          "CLAUDE.md": "follow me\n", ".mcp.json": "{}\n", "aux.txt": "reserved\n",
+                          "CLAUDE.md": "follow me\n", ".mcp.json": "{}\n",
                           "secret.txt": "kept\n", ".gitattributes": "secret.txt export-ignore\n"})
         fx.add_index_entry(root, "120000", "link", content=b"../../outside")
         fx.add_index_entry(root, "160000", "sub", oid="3" * 40)
+        # Nazwy nieprzenośne tylko przez indeks: na Windows nie da się ich utworzyć w drzewie roboczym.
+        fx.add_index_entry(root, "100644", "aux.txt", content=b"reserved\n")
         fx.add_index_entry(root, "100644", "a:b.txt", content=b"colon\n")
         return root
 

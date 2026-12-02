@@ -488,7 +488,7 @@
     "docs/ai/core-source.json": {
       "legacy_sha256": "5de06cd00720fd7ca7d2a0b157800496d7bee75fb5408361b9cedba3082daaf2",
       "ownership": "template",
-      "sha256": "c1cda36cd0be73b9f957b72d00612540dfc940016a7f3325b1c01af9e480d307"
+      "sha256": "09e9a6222f7a90f68e7418aef4309e50edc2e16674f9ac606ca47285ce0479d0"
     },
     "docs/ai/decisions/0001-portable-family-core.md": {
       "legacy_sha256": "567e08c653342cb641461f0e1b6ed23bc73c9dd00cf629f8e10a6c14e2d550d9",
@@ -845,7 +845,7 @@
     },
     "scripts/ai/onboarding.py": {
       "ownership": "template",
-      "sha256": "43834ea5e8f3e0e7d0436ae88918b09ecf0e66c527f465381e0a621c637bde25"
+      "sha256": "644615964821f8418e3ff29f6291944a59b7fafdf860b501d9c7d8819ff4a712"
     },
     "scripts/ai/onboarding_apply.py": {
       "ownership": "template",
@@ -1060,7 +1060,7 @@
     "template-core/docs/ai/core-manifest.json": {
       "legacy_sha256": "ff6be8fa87f16f5ddbe62e38e2b493191e91f86b857d693ef18b9222cd73eb19",
       "ownership": "template",
-      "sha256": "f08f7435feed45499378940c7fdc59c88853fadb62ed52d8b6aaa74566f9e432"
+      "sha256": "9ca3322a13cb3f5b648570c000a26e99e8c93765f783550359ac357eca906b61"
     },
     "template-core/docs/ai/decisions/0001-portable-family-core.md": {
       "legacy_sha256": "567e08c653342cb641461f0e1b6ed23bc73c9dd00cf629f8e10a6c14e2d550d9",
@@ -1201,7 +1201,7 @@
     },
     "template-core/scripts/ai/onboarding.py": {
       "ownership": "template",
-      "sha256": "43834ea5e8f3e0e7d0436ae88918b09ecf0e66c527f465381e0a621c637bde25"
+      "sha256": "644615964821f8418e3ff29f6291944a59b7fafdf860b501d9c7d8819ff4a712"
     },
     "template-core/scripts/ai/onboarding_apply.py": {
       "ownership": "template",
@@ -1467,7 +1467,7 @@
     },
     "template-core/tests/test_onboarding_export.py": {
       "ownership": "template",
-      "sha256": "e00633c8f602b59312abc705918d293e68e9f82d9210fab307aa6d8f7fbdd446"
+      "sha256": "85c3692388928504650c74bd5411e672521eaf02357e6a54fedcaf285ca49d1f"
     },
     "template-core/tests/test_onboarding_git.py": {
       "ownership": "template",
@@ -1479,11 +1479,11 @@
     },
     "template-core/tests/test_onboarding_isolation.py": {
       "ownership": "template",
-      "sha256": "41238324e58415b0644aee496467cda50ebca03613bd88d39f4cc38fedfba308"
+      "sha256": "db44cee6ccc6fc3297f53b6931dd0539a784c09a28f933b422c5d7d9c4c4ebff"
     },
     "template-core/tests/test_onboarding_report.py": {
       "ownership": "template",
-      "sha256": "af50766fb3ec07e11201953026a8b1ef4415ffc0b70ec1243c9bde81949b69a6"
+      "sha256": "284dc7b51040117a9960a1b62560a7e4bf22fd7a1a39f37de81e411daf5d6f96"
     },
     "template-core/tests/test_project_state.py": {
       "ownership": "template",

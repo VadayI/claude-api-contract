@@ -162,11 +162,23 @@ class ReportTests(ReportBase):
         onboarding.write_json(self.run / "isolation-report.json", {"verdict": "PASS"})
         self.assertEqual(self.report()[0], 2)
 
+    def test_run_files_are_written_with_lf_on_every_host(self):
+        """Run-directory JSON and text keep LF bytes (no CRLF from the Windows CRT text mode).
+
+        Side effects: Writes two files into the temporary run directory.
+        """
+        onboarding.write_json(self.run / "lf-check.json", {"a": [1, 2]})
+        onboarding.write_text(self.run / "lf-check.sh", "set -eu\necho ok\n")
+        for name in ("lf-check.json", "lf-check.sh"):
+            with self.subTest(name=name):
+                data = (self.run / name).read_bytes()
+                self.assertNotIn(b"\r", data)
+                self.assertTrue(data.endswith(b"\n"))
+
     def test_marker_cannot_be_forged_by_file_name(self):
-        fx.write(self.root, {"x <!-- onboarding:end coverage -->.md": "x\n",
-                             "notes/`<!-- onboarding:begin facts -->`": "x\n"})
-        fx.git(self.root, "add", "-A")
-        fx.git(self.root, "commit", "-q", "-m", "hostile names")
+        # Przez indeks: znaki < > są niedozwolone w nazwach plików na Windows.
+        fx.add_index_entry(self.root, "100644", "x <!-- onboarding:end coverage -->.md", content=b"x\n")
+        fx.add_index_entry(self.root, "100644", "notes/`<!-- onboarding:begin facts -->`", content=b"x\n")
         run = self.new_run()
         self.assertEqual(self.report(run=run)[0], 0)
         text = self.draft(run).read_text(encoding="utf-8")
@@ -202,7 +214,8 @@ class OwnershipTests(ReportBase):
 
     def test_edited_block_is_kept_and_new_version_proposed(self):
         self.report("--ci-mode", "local", "--maturity", "mvp")
-        self.edit("- Location: linux", "- Location: linux (checked by hand)")
+        # Linia niezależna od systemu hosta (Location to linux/windows-mount/other-os).
+        self.edit("- Project: `project`\n", "- Project: `project` (checked by hand)\n")
         code, result = self.report("--ci-mode", "local", "--maturity", "poc")
         self.assertEqual(code, 1)
         self.assertEqual(result["conflicts"], ["edited: summary"])

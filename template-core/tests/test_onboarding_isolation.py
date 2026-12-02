@@ -184,8 +184,9 @@ class PlanTests(IsolationBase):
         for phase, text in scripts.items():
             with self.subTest(phase=phase):
                 if shutil.which("bash"):
-                    result = subprocess.run(["bash", "-n"], input=text, text=True, capture_output=True)
-                    self.assertEqual(result.returncode, 0, result.stderr)
+                    # Bajty, nie tekst: na Windows potok tekstowy zamienia LF na CRLF i bash widzi "\r".
+                    result = subprocess.run(["bash", "-n"], input=text.encode("utf-8"), capture_output=True)
+                    self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", "replace"))
         self.assertIn("unix://*|npipe://*", scripts["prepare"])
         self.assertIn("--network none", scripts["prepare"])
         self.assertIn("timeout --kill-after=10 120 docker start -a", scripts["run"])
@@ -341,6 +342,7 @@ class ProbeTests(IsolationBase):
                 result = self.check(fixture("positive"), probe=probe)
                 self.assertEqual(result["verdict"], "NOT_VERIFIED")
 
+    @unittest.skipUnless(hasattr(os, "getuid"), "the probe runs inside a Linux container (needs os.getuid)")
     def test_probe_runs_locally_without_values(self):
         marker = "probe-value-" + "must-not-appear"
         os.environ["ONBOARDING_PROBE_TEST"] = marker
