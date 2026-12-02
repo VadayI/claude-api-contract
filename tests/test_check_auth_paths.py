@@ -11,11 +11,14 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts/check_auth_paths.sh"
+# Na natywnym Windows tylko Git Bash: `bash` z PATH bywa powłoką WSL, która nie widzi ścieżek Windows.
+GIT_BASH = Path("C:/Program Files/Git/bin/bash.exe")
+BASH = (str(GIT_BASH) if GIT_BASH.is_file() else None) if os.name == "nt" else shutil.which("bash")
 AUTH = ("  /api/v1/auth/login:\n    post: {}\n  /api/v1/auth/refresh:\n    post: {}\n"
         "  /api/v1/auth/token:\n    post: {}\n")
 
 
-@unittest.skipUnless(shutil.which("bash"), "bash is required")
+@unittest.skipUnless(BASH, "bash (Git Bash on Windows) is required")
 class AuthPathTests(unittest.TestCase):
     """Run the gate against disposable projects; no network, npm or Docker."""
 
@@ -39,7 +42,7 @@ class AuthPathTests(unittest.TestCase):
     def run_gate(self) -> subprocess.CompletedProcess:
         """Run the gate with the project root override and this interpreter."""
         environment = os.environ | {"CHECK_READY_ROOT": str(self.root), "AI_PYTHON": sys.executable}
-        return subprocess.run([shutil.which("bash"), str(SCRIPT)], capture_output=True, text=True,
+        return subprocess.run([BASH, str(SCRIPT)], capture_output=True, text=True,
                               env=environment, timeout=60)
 
     def project_json(self, features: list[str]) -> None:

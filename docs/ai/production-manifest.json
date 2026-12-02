@@ -1748,7 +1748,7 @@
     },
     "tests/test_check_auth_paths.py": {
       "ownership": "template",
-      "sha256": "da5605c60d1a28f387e420c20ab6b8f2f6fb41de13003efd7d89b31929802853"
+      "sha256": "e2557b7d838f007e8d8783d5b7de2047babbc86f4830df11af230a63bac1641d"
     },
     "tests/test_git_hooks.py": {
       "ownership": "template",
