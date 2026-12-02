@@ -32,3 +32,19 @@ One regression was observed and fixed: evidence with an old catalog digest had
 incorrectly yielded READY; it now yields NOT_VERIFIED. Artifact/config/phase and
 entire-profile digests, TTL, mandatory N/A, duplicate records and secret paths
 are covered. These are resolver proofs, not 24 deployments or hosted CI proof.
+
+## Catalog v2 (P11, 2026-12-02)
+
+The readiness catalog moved to `schema_version: 2` without dropping a historical
+or v1 requirement. Every applicability predicate names its phase explicitly; the
+`environment` field became `proof.sources` (`runner`, `manual`, `target`, or
+`derived` for the resolver-computed `predeploy_verdict`). Stack aggregates were
+split: `react_ui` into seven React rules, `django_deploy` into six Django rules,
+`contract_examples` into four contract rules and `mock_safety` into three mock
+rules. Requirements on deployed state (`tls_ingress`, `target_smoke`,
+`consumer_artifact`, `react_auth_cors`) apply post-deploy, where a fresh READY
+pre-deploy verdict of the same profile is mandatory. `legacy_*` floors are
+unchanged. A test enumerates stage x target x exposure x data x feature subsets
+x stack/contract mode and proves that every v1 requirement still maps to an
+applicable v2 requirement in one of the two phases; the v1 catalog is kept as a
+test fixture only.

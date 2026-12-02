@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Readiness evidence records",
+  "description": "Records bound to one run profile and catalog (P11). Paths are relative and non-secret; the resolver additionally rejects unsafe paths and derived requirements.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "status",
+      "source",
+      "artifact",
+      "config",
+      "phase",
+      "revision",
+      "profile_digest",
+      "catalog_digest",
+      "observed_at",
+      "evidence"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "PASS",
+          "FAIL",
+          "NOT_APPLICABLE",
+          "NOT_VERIFIED"
+        ]
+      },
+      "source": {
+        "type": "string",
+        "enum": [
+          "runner",
+          "manual",
+          "target"
+        ]
+      },
+      "artifact": {
+        "type": "string",
+        "pattern": "^(git-tree:[0-9a-f]{40}([0-9a-f]{24})?|sha256:[0-9a-f]{64}|image:sha256:[0-9a-f]{64})$"
+      },
+      "config": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+      },
+      "phase": {
+        "type": "string",
+        "enum": [
+          "pre_deploy",
+          "post_deploy"
+        ]
+      },
+      "revision": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$"
+      },
+      "profile_digest": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "catalog_digest": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "observed_at": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "evidence": {
+        "type": "string",
+        "minLength": 1
+      },
+      "recorded_by": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

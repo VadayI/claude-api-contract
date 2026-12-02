@@ -252,12 +252,14 @@ def project_links(project: dict, root: Path) -> None:
         expected = readiness.migrate_stage(legacy["original"], project["template"]["kind"])["legacy"]
         if expected["resolution"] != "mapped" or legacy != expected:
             raise ValueError("Unresolved or altered legacy floor")
-    for profile in project["deployment"].values():
-        readiness.validate(profile)
-        if profile["kind"] != project["template"]["kind"] or profile["stage"] != maturity["stage"]:
-            raise ValueError("Saved deployment kind/stage differs from project")
-        if profile["features"] != project["features"] or profile.get("legacy") != maturity.get("legacy"):
-            raise ValueError("Saved deployment capabilities/legacy differ from project")
+    # Zapisane profile nie zawierają tożsamości przebiegu (P11-3); etap, rodzaj,
+    # możliwości i podłoga legacy pochodzą zawsze z samego projektu.
+    for name, saved in project["deployment"].items():
+        if not readiness.PROFILE_NAME.fullmatch(name):
+            raise ValueError(f"Invalid deployment profile name: {name}")
+        readiness.validate_saved(saved, project["template"]["kind"])
+        for entry in saved["config_files"]:
+            contained_entry(root, entry)
 
 
 def contract_links(contract: dict, root: Path) -> None:

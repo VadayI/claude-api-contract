@@ -34,7 +34,7 @@
     },
     "docs/ai/maturity-migration.md": {
       "ownership": "template",
-      "sha256": "ef8c7663ea70c194ab22e619f98e4ec3907cc8b7968d7885a3410717ede7e499"
+      "sha256": "6c570cd86b27c6020a73854be3cb5767b52b038a662b1b3d9b51fdf6d67323cc"
     },
     "docs/ai/onboarding.md": {
       "ownership": "template",
@@ -54,7 +54,7 @@
     },
     "docs/ai/schemas.md": {
       "ownership": "template",
-      "sha256": "6258e51de36dc37abfcf5f16082ed86b96b02c7d841926fd8f64dbf7c0ab25c0"
+      "sha256": "15ae63711225948c2255132153cb0750c87bdaa5a46d4d34d3ad6e9a881a6094"
     },
     "docs/ai/session-continuity.md": {
       "ownership": "template",
@@ -162,7 +162,7 @@
     },
     "scripts/ai/readiness.py": {
       "ownership": "template",
-      "sha256": "ceeb8a761f3dfe8096667234e684f61b664b1dbb47fc0b153dc5fd6266d43381"
+      "sha256": "3a0a14268a9a05ed5d429e968efd50daac5ff6a1d2b9708b55b9cb0ad4e77ca7"
     },
     "scripts/ai/runner.py": {
       "ownership": "template",
@@ -174,7 +174,7 @@
     },
     "scripts/ai/schema.py": {
       "ownership": "template",
-      "sha256": "03bf95f5478d5d7c593b920711ebed41947ba1db53d680fc0b1e076d15953aec"
+      "sha256": "2ca8473645f8a5ed5fcd31cf8112c09484714b8ba71a3e03ec66595ba41035b0"
     },
     "scripts/ai/session_context.py": {
       "ownership": "template",
@@ -210,7 +210,7 @@
     },
     "templates/ai/readiness-catalog.json": {
       "ownership": "template",
-      "sha256": "415bf3e0df42fcade7d732d69ce753a0d8422cb6e27177bb2a53e12e55247bc5"
+      "sha256": "83be634eb621d7bc53d5fce20c8445802bd832578738d917c90dc7665ec2d6d4"
     },
     "templates/ai/schemas/catalog.schema.json": {
       "ownership": "template",
@@ -242,7 +242,19 @@
     },
     "templates/ai/schemas/project.schema.json": {
       "ownership": "template",
-      "sha256": "e9755be928d2434297728ca7bcd00071dc6d6a9293c7c4fefaf382415eabbf6c"
+      "sha256": "81fd8318b1de646613bdee8bda18c7351e1226bf47ecde93f65d21935d57aa30"
+    },
+    "templates/ai/schemas/readiness-bindings.schema.json": {
+      "ownership": "template",
+      "sha256": "b1a8f9cfdb7afa40ecdad51bc8cd8bac653ce1bf56a6cc1dae300f14d7a0aa06"
+    },
+    "templates/ai/schemas/readiness-evidence.schema.json": {
+      "ownership": "template",
+      "sha256": "90f25669428c6c680ebb84df8aa566cf1c687c894a419e057cdab77d3aafa407"
+    },
+    "templates/ai/schemas/readiness-verdict.schema.json": {
+      "ownership": "template",
+      "sha256": "f38571e1c73789a019fba2ebb2a783952ae60fd8568b1a94a1f39e277f928a0d"
     },
     "templates/ai/schemas/run-context.schema.json": {
       "ownership": "template",
@@ -256,7 +268,7 @@
   "pin_status": "local",
   "schema_version": 1,
   "source_kind": "local",
-  "source_manifest_digest": "2aedccf722e51129ffe0d231a2319699576c0b2111b2555edf00bb04d06f4f2e",
+  "source_manifest_digest": "eb6b28abfc77cccb401e87ca24e09fb9d2f3ad6ea64dd541a16107be9fec723c",
   "source_path": "template-core",
   "source_repository": "https://github.com/VadayI/claude-api-contract.git",
   "version": "0.2.0-dev"

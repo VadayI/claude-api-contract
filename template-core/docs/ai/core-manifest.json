@@ -3,7 +3,7 @@
   "files": {
     "README.md": {
       "ownership": "template",
-      "sha256": "a48647d7fa2252e66519d45c74ea3e449b51bccb3261c3f3647d1d6df8d1bbbb"
+      "sha256": "9db0488a31f070c2accfa24c1939b788779bf8d122c76edc03bf27d4d0e7c172"
     },
     "core.json": {
       "ownership": "template",
@@ -43,7 +43,7 @@
     },
     "docs/ai/maturity-migration.md": {
       "ownership": "template",
-      "sha256": "ef8c7663ea70c194ab22e619f98e4ec3907cc8b7968d7885a3410717ede7e499"
+      "sha256": "6c570cd86b27c6020a73854be3cb5767b52b038a662b1b3d9b51fdf6d67323cc"
     },
     "docs/ai/onboarding.md": {
       "ownership": "template",
@@ -63,7 +63,7 @@
     },
     "docs/ai/schemas.md": {
       "ownership": "template",
-      "sha256": "6258e51de36dc37abfcf5f16082ed86b96b02c7d841926fd8f64dbf7c0ab25c0"
+      "sha256": "15ae63711225948c2255132153cb0750c87bdaa5a46d4d34d3ad6e9a881a6094"
     },
     "docs/ai/session-continuity.md": {
       "ownership": "template",
@@ -179,7 +179,7 @@
     },
     "scripts/ai/readiness.py": {
       "ownership": "template",
-      "sha256": "ceeb8a761f3dfe8096667234e684f61b664b1dbb47fc0b153dc5fd6266d43381"
+      "sha256": "3a0a14268a9a05ed5d429e968efd50daac5ff6a1d2b9708b55b9cb0ad4e77ca7"
     },
     "scripts/ai/runner.py": {
       "ownership": "template",
@@ -191,7 +191,7 @@
     },
     "scripts/ai/schema.py": {
       "ownership": "template",
-      "sha256": "03bf95f5478d5d7c593b920711ebed41947ba1db53d680fc0b1e076d15953aec"
+      "sha256": "2ca8473645f8a5ed5fcd31cf8112c09484714b8ba71a3e03ec66595ba41035b0"
     },
     "scripts/ai/session_context.py": {
       "ownership": "template",
@@ -227,7 +227,7 @@
     },
     "templates/ai/readiness-catalog.json": {
       "ownership": "template",
-      "sha256": "415bf3e0df42fcade7d732d69ce753a0d8422cb6e27177bb2a53e12e55247bc5"
+      "sha256": "83be634eb621d7bc53d5fce20c8445802bd832578738d917c90dc7665ec2d6d4"
     },
     "templates/ai/schemas/catalog.schema.json": {
       "ownership": "template",
@@ -259,7 +259,19 @@
     },
     "templates/ai/schemas/project.schema.json": {
       "ownership": "template",
-      "sha256": "e9755be928d2434297728ca7bcd00071dc6d6a9293c7c4fefaf382415eabbf6c"
+      "sha256": "81fd8318b1de646613bdee8bda18c7351e1226bf47ecde93f65d21935d57aa30"
+    },
+    "templates/ai/schemas/readiness-bindings.schema.json": {
+      "ownership": "template",
+      "sha256": "b1a8f9cfdb7afa40ecdad51bc8cd8bac653ce1bf56a6cc1dae300f14d7a0aa06"
+    },
+    "templates/ai/schemas/readiness-evidence.schema.json": {
+      "ownership": "template",
+      "sha256": "90f25669428c6c680ebb84df8aa566cf1c687c894a419e057cdab77d3aafa407"
+    },
+    "templates/ai/schemas/readiness-verdict.schema.json": {
+      "ownership": "template",
+      "sha256": "f38571e1c73789a019fba2ebb2a783952ae60fd8568b1a94a1f39e277f928a0d"
     },
     "templates/ai/schemas/run-context.schema.json": {
       "ownership": "template",
@@ -353,6 +365,10 @@
       "ownership": "template",
       "sha256": "2c1d292ceacacd5337a15cce038a4325bc41547904692570ad1752576af5907e"
     },
+    "tests/fixtures/readiness/catalog-v1.json": {
+      "ownership": "template",
+      "sha256": "415bf3e0df42fcade7d732d69ce753a0d8422cb6e27177bb2a53e12e55247bc5"
+    },
     "tests/onboarding_fixtures.py": {
       "ownership": "template",
       "sha256": "27f5f2746764c5516db5e35b02a4284ac8ed9843678153700269e3e18a0e7d5f"
@@ -427,7 +443,7 @@
     },
     "tests/test_readiness.py": {
       "ownership": "template",
-      "sha256": "1d194dcfba30d4ddb43abeb8da51fe31da15ff1f208d4a509c35c91ace50fd65"
+      "sha256": "64cde5757c3166facc6c73580ba277041f34812067c1076341cf7e23cb98c73a"
     },
     "tests/test_runner.py": {
       "ownership": "template",
@@ -435,7 +451,7 @@
     },
     "tests/test_schema.py": {
       "ownership": "template",
-      "sha256": "36b964d43445781063484afd97945e418b67206c59bfe82a632188b68ef451b7"
+      "sha256": "517f966141bb94b42dcfc1a471b646521a6dfdf50ba38697e543111053e75e9d"
     },
     "tests/test_session_context.py": {
       "ownership": "template",

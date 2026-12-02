@@ -1,89 +1,144 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "rules": [
     {
       "id": "full_profile",
       "description": "All applicable existing full-profile gates pass for the candidate and base.",
       "when": [
-        {}
+        {
+          "phase": [
+            "pre_deploy"
+          ]
+        }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "runner"
+        ],
+        "hint": "Full runner result of the stack catalog for the exact revision (local or GitHub artifact)."
+      },
       "ttl_seconds": 86400
     },
     {
       "id": "contract_integrity",
       "description": "Pinned contract/schema integrity and generated drift checks pass; no maturity bypass.",
       "when": [
-        {}
+        {
+          "phase": [
+            "pre_deploy"
+          ]
+        }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "runner"
+        ],
+        "hint": "Runner contract drift/integrity checks bound in the stack readiness bindings."
+      },
       "ttl_seconds": 86400
     },
     {
       "id": "build",
       "description": "Reproducible build produces the exact artifact.",
       "when": [
-        {}
+        {
+          "phase": [
+            "pre_deploy"
+          ]
+        }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "runner",
+          "manual"
+        ],
+        "hint": "Runner build check, or a reviewed note of the reproducible build of the artifact."
+      },
       "ttl_seconds": 86400
     },
     {
       "id": "secrets_config",
       "description": "Secret-safe configuration, permissions and artifact inspection.",
       "when": [
-        {}
+        {
+          "phase": [
+            "pre_deploy"
+          ]
+        }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "runner",
+          "manual"
+        ],
+        "hint": "Reviewed configuration files and artifact inspection; never secret values."
+      },
       "ttl_seconds": 86400
     },
     {
       "id": "runtime_prerequisites",
       "description": "Required target/runtime capabilities are available.",
       "when": [
-        {}
+        {
+          "phase": [
+            "pre_deploy"
+          ]
+        }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "manual",
+          "target"
+        ],
+        "hint": "Target runtime capabilities (versions, ports, disk, services) listed with their source."
+      },
       "ttl_seconds": 86400
     },
     {
       "id": "review",
       "description": "Applicable design/implementation/test work has an independent review.",
       "when": [
-        {}
+        {
+          "phase": [
+            "pre_deploy"
+          ]
+        }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "manual"
+        ],
+        "hint": "Independent review record for the revision."
+      },
       "ttl_seconds": 86400
     },
     {
       "id": "startup_health",
       "description": "Reproducible startup and health probe of the artifact.",
       "when": [
-        {}
+        {
+          "phase": [
+            "pre_deploy"
+          ]
+        }
       ],
       "unless": [
         {
@@ -97,15 +152,24 @@
       ],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "runner",
+          "manual"
+        ],
+        "hint": "Start of the exact artifact and a health probe, run by the user from rendered commands."
+      },
       "ttl_seconds": 86400
     },
     {
       "id": "run_stop",
       "description": "Documented and demonstrated run/stop and controlled cleanup.",
       "when": [
-        {}
+        {
+          "phase": [
+            "pre_deploy"
+          ]
+        }
       ],
       "unless": [
         {
@@ -119,8 +183,12 @@
       ],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "manual"
+        ],
+        "hint": "Demonstrated run/stop and controlled cleanup commands with their output."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -130,14 +198,21 @@
         {
           "stage": [
             "experiment"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "manual"
+        ],
+        "hint": "Evidence of the maturity goal from the shared matrix."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -147,14 +222,21 @@
         {
           "stage": [
             "poc"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "manual"
+        ],
+        "hint": "Evidence of the maturity goal from the shared matrix."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -164,14 +246,21 @@
         {
           "stage": [
             "prototype"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "manual"
+        ],
+        "hint": "Evidence of the maturity goal from the shared matrix."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -181,14 +270,21 @@
         {
           "stage": [
             "mvp"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "manual"
+        ],
+        "hint": "Evidence of the maturity goal from the shared matrix."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -198,14 +294,21 @@
         {
           "stage": [
             "beta"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "manual"
+        ],
+        "hint": "Evidence of the maturity goal from the shared matrix."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -215,14 +318,21 @@
         {
           "stage": [
             "production"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "manual"
+        ],
+        "hint": "Evidence of the maturity goal from the shared matrix."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -232,6 +342,9 @@
         {
           "target": [
             "vps_smoke"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
@@ -247,8 +360,12 @@
       ],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "manual"
+        ],
+        "hint": "Ports, network, synthetic data and cleanup plan for the temporary VPS."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -258,6 +375,9 @@
         {
           "target": [
             "demo"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
@@ -273,8 +393,12 @@
       ],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "manual"
+        ],
+        "hint": "Demo audience, accounts/data and a repeated reset."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -284,6 +408,9 @@
         {
           "target": [
             "staging"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         },
         {
@@ -291,14 +418,22 @@
             "mvp",
             "beta",
             "production"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "runner",
+          "manual"
+        ],
+        "hint": "Integration/regression and migration smoke with target-like configuration."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -308,6 +443,9 @@
         {
           "target": [
             "live"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         },
         {
@@ -315,6 +453,9 @@
             "mvp",
             "beta",
             "production"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
@@ -330,8 +471,12 @@
       ],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "manual"
+        ],
+        "hint": "Demonstrated rollback to the previous artifact and the monitoring in use."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -341,25 +486,38 @@
         {
           "exposure": [
             "public"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         },
         {
           "data": [
             "real",
             "sensitive"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         },
         {
           "features": [
             "auth"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "manual"
+        ],
+        "hint": "Authentication/authorization and access controls reviewed for the exposure."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -369,6 +527,9 @@
         {
           "exposure": [
             "public"
+          ],
+          "phase": [
+            "post_deploy"
           ]
         }
       ],
@@ -384,8 +545,12 @@
       ],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "target",
+      "proof": {
+        "sources": [
+          "target"
+        ],
+        "hint": "TLS certificate and ingress checked on the deployed target."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -396,14 +561,21 @@
           "data": [
             "real",
             "sensitive"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "manual"
+        ],
+        "hint": "Handling of real/sensitive data and secret access reviewed."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -417,6 +589,9 @@
           "data": [
             "real",
             "sensitive"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         },
         {
@@ -427,14 +602,22 @@
             "mvp",
             "beta",
             "production"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "target",
+      "proof": {
+        "sources": [
+          "manual",
+          "target"
+        ],
+        "hint": "Backup taken and restore demonstrated (staging or target)."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -444,14 +627,22 @@
         {
           "features": [
             "persistence"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "manual",
+          "runner"
+        ],
+        "hint": "Migration order, rollback limits and data compatibility."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -461,14 +652,22 @@
         {
           "features": [
             "workers"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "target",
+      "proof": {
+        "sources": [
+          "manual",
+          "target"
+        ],
+        "hint": "Worker/broker start, retry and failure behaviour."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -478,14 +677,21 @@
         {
           "features": [
             "integrations"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "manual"
+        ],
+        "hint": "Failure, credential and timeout behaviour of external integrations."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -497,25 +703,38 @@
             "mvp",
             "beta",
             "production"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         },
         {
           "exposure": [
             "public"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         },
         {
           "data": [
             "real",
             "sensitive"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "manual"
+        ],
+        "hint": "Independent security review record."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -526,14 +745,22 @@
           "stage": [
             "beta",
             "production"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "manual",
+          "runner"
+        ],
+        "hint": "Critical load, negative and failure paths demonstrated."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -543,14 +770,21 @@
         {
           "stage": [
             "mvp"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": false,
       "severity": "advisory",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "manual"
+        ],
+        "hint": "Release risk review with explicit residual risk."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -561,14 +795,21 @@
           "stage": [
             "beta",
             "production"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "manual"
+        ],
+        "hint": "Mandatory release risk review record."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -578,65 +819,432 @@
         {
           "stage": [
             "production"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "manual"
+        ],
+        "hint": "Adversarial review, compatibility evidence and ADRs for breaking changes."
+      },
       "ttl_seconds": 86400
     },
     {
-      "id": "react_ui",
-      "description": "Critical UI/accessibility/E2E, API target, auth/CORS, SPA routing and cache/assets.",
+      "id": "react_bundle_secrets",
+      "description": "Production bundle contains no secrets or credentials.",
       "when": [
         {
           "kind": [
             "react"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "runner"
+        ],
+        "hint": "Runner check react.bundle-secrets on the built dist/."
+      },
       "ttl_seconds": 86400
     },
     {
-      "id": "django_deploy",
-      "description": "Target Django settings/check --deploy, app server, DB, static/media and permission evidence.",
+      "id": "react_critical_e2e",
+      "description": "Critical UI, accessibility and E2E scenarios pass for the artifact.",
+      "when": [
+        {
+          "kind": [
+            "react"
+          ],
+          "phase": [
+            "pre_deploy"
+          ]
+        }
+      ],
+      "unless": [],
+      "mandatory": true,
+      "severity": "blocker",
+      "proof": {
+        "sources": [
+          "runner"
+        ],
+        "hint": "Runner E2E check for the exact revision."
+      },
+      "ttl_seconds": 86400
+    },
+    {
+      "id": "react_api_target",
+      "description": "API base URL of the target and the pinned contract version match the backend.",
+      "when": [
+        {
+          "kind": [
+            "react"
+          ],
+          "phase": [
+            "pre_deploy"
+          ]
+        }
+      ],
+      "unless": [],
+      "mandatory": true,
+      "severity": "blocker",
+      "proof": {
+        "sources": [
+          "manual",
+          "runner"
+        ],
+        "hint": "Target API URL from non-secret config plus contract sync result."
+      },
+      "ttl_seconds": 86400
+    },
+    {
+      "id": "react_spa_routing",
+      "description": "SPA fallback routing is configured on the serving layer.",
+      "when": [
+        {
+          "kind": [
+            "react"
+          ],
+          "phase": [
+            "pre_deploy"
+          ]
+        }
+      ],
+      "unless": [],
+      "mandatory": true,
+      "severity": "blocker",
+      "proof": {
+        "sources": [
+          "manual"
+        ],
+        "hint": "Serving configuration (for example nginx try_files) listed in config_files."
+      },
+      "ttl_seconds": 86400
+    },
+    {
+      "id": "react_cache_assets",
+      "description": "Hashed assets and cache headers are configured; index.html is not cached long-term.",
+      "when": [
+        {
+          "kind": [
+            "react"
+          ],
+          "phase": [
+            "pre_deploy"
+          ]
+        }
+      ],
+      "unless": [],
+      "mandatory": true,
+      "severity": "blocker",
+      "proof": {
+        "sources": [
+          "manual"
+        ],
+        "hint": "Serving configuration and build output names."
+      },
+      "ttl_seconds": 86400
+    },
+    {
+      "id": "react_previous_build",
+      "description": "The previous build can be restored.",
+      "when": [
+        {
+          "kind": [
+            "react"
+          ],
+          "phase": [
+            "pre_deploy"
+          ]
+        }
+      ],
+      "unless": [],
+      "mandatory": true,
+      "severity": "blocker",
+      "proof": {
+        "sources": [
+          "manual"
+        ],
+        "hint": "Where the previous build is kept and the restore command."
+      },
+      "ttl_seconds": 86400
+    },
+    {
+      "id": "react_auth_cors",
+      "description": "Authentication flow and CORS work against the deployed backend.",
+      "when": [
+        {
+          "kind": [
+            "react"
+          ],
+          "phase": [
+            "post_deploy"
+          ]
+        }
+      ],
+      "unless": [],
+      "mandatory": true,
+      "severity": "blocker",
+      "proof": {
+        "sources": [
+          "target"
+        ],
+        "hint": "Browser or curl check of login and a CORS preflight on the target."
+      },
+      "ttl_seconds": 86400
+    },
+    {
+      "id": "django_check_deploy",
+      "description": "manage.py check --deploy passes with the target settings; findings assessed for the profile.",
       "when": [
         {
           "kind": [
             "django"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "target"
+        ],
+        "hint": "Output of check --deploy run by the user on the target with its real environment."
+      },
       "ttl_seconds": 86400
     },
     {
-      "id": "contract_examples",
-      "description": "TypeSpec/OpenAPI, examples/registry, breaking version and consumer pin compatibility.",
+      "id": "django_app_server",
+      "description": "A production application server (not runserver) serves the artifact.",
+      "when": [
+        {
+          "kind": [
+            "django"
+          ],
+          "phase": [
+            "pre_deploy"
+          ]
+        }
+      ],
+      "unless": [],
+      "mandatory": true,
+      "severity": "blocker",
+      "proof": {
+        "sources": [
+          "manual"
+        ],
+        "hint": "Compose/Procfile/systemd entry from config_files."
+      },
+      "ttl_seconds": 86400
+    },
+    {
+      "id": "django_database",
+      "description": "The target database is reachable with the target settings.",
+      "when": [
+        {
+          "kind": [
+            "django"
+          ],
+          "phase": [
+            "pre_deploy"
+          ]
+        }
+      ],
+      "unless": [],
+      "mandatory": true,
+      "severity": "blocker",
+      "proof": {
+        "sources": [
+          "target"
+        ],
+        "hint": "Output of a database check run by the user on the target."
+      },
+      "ttl_seconds": 86400
+    },
+    {
+      "id": "django_static_media",
+      "description": "Static files are collected and served; media storage is configured.",
+      "when": [
+        {
+          "kind": [
+            "django"
+          ],
+          "phase": [
+            "pre_deploy"
+          ]
+        }
+      ],
+      "unless": [],
+      "mandatory": true,
+      "severity": "blocker",
+      "proof": {
+        "sources": [
+          "manual",
+          "target"
+        ],
+        "hint": "collectstatic output and serving configuration."
+      },
+      "ttl_seconds": 86400
+    },
+    {
+      "id": "django_permissions",
+      "description": "Endpoint permissions and authentication policy pass.",
+      "when": [
+        {
+          "kind": [
+            "django"
+          ],
+          "phase": [
+            "pre_deploy"
+          ]
+        }
+      ],
+      "unless": [],
+      "mandatory": true,
+      "severity": "blocker",
+      "proof": {
+        "sources": [
+          "runner"
+        ],
+        "hint": "Runner backend policy and test checks."
+      },
+      "ttl_seconds": 86400
+    },
+    {
+      "id": "django_conformance",
+      "description": "Implementation conforms to the pinned contract.",
+      "when": [
+        {
+          "kind": [
+            "django"
+          ],
+          "phase": [
+            "pre_deploy"
+          ]
+        }
+      ],
+      "unless": [],
+      "mandatory": true,
+      "severity": "blocker",
+      "proof": {
+        "sources": [
+          "runner"
+        ],
+        "hint": "Runner contract conformance check."
+      },
+      "ttl_seconds": 86400
+    },
+    {
+      "id": "contract_drift",
+      "description": "TypeSpec and OpenAPI are generated without drift.",
       "when": [
         {
           "kind": [
             "contract"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "runner"
+        ],
+        "hint": "Runner TypeSpec drift check."
+      },
+      "ttl_seconds": 86400
+    },
+    {
+      "id": "contract_lint_examples",
+      "description": "Spectral lint and examples validation pass.",
+      "when": [
+        {
+          "kind": [
+            "contract"
+          ],
+          "phase": [
+            "pre_deploy"
+          ]
+        }
+      ],
+      "unless": [],
+      "mandatory": true,
+      "severity": "blocker",
+      "proof": {
+        "sources": [
+          "runner"
+        ],
+        "hint": "Runner Spectral and examples checks."
+      },
+      "ttl_seconds": 86400
+    },
+    {
+      "id": "contract_registry",
+      "description": "Endpoint registry covers every operation.",
+      "when": [
+        {
+          "kind": [
+            "contract"
+          ],
+          "phase": [
+            "pre_deploy"
+          ]
+        }
+      ],
+      "unless": [],
+      "mandatory": true,
+      "severity": "blocker",
+      "proof": {
+        "sources": [
+          "runner"
+        ],
+        "hint": "Runner endpoint registry check."
+      },
+      "ttl_seconds": 86400
+    },
+    {
+      "id": "contract_breaking_pin",
+      "description": "Breaking changes are classified and the version/tag consumers pin is set.",
+      "when": [
+        {
+          "kind": [
+            "contract"
+          ],
+          "phase": [
+            "pre_deploy"
+          ]
+        }
+      ],
+      "unless": [],
+      "mandatory": true,
+      "severity": "blocker",
+      "proof": {
+        "sources": [
+          "runner",
+          "manual"
+        ],
+        "hint": "Runner breaking check and the release tag."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -649,19 +1257,26 @@
           ],
           "contract_mode": [
             "artifact"
+          ],
+          "phase": [
+            "post_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "target",
+      "proof": {
+        "sources": [
+          "target"
+        ],
+        "hint": "Published artifact (tag/release) fetched by a consumer."
+      },
       "ttl_seconds": 86400
     },
     {
-      "id": "mock_safety",
-      "description": "Mock image/start/health/smoke and safe examples; mock is not backend proof.",
+      "id": "mock_image_health",
+      "description": "Mock image starts and the smoke over all endpoints passes; mock is not backend proof.",
       "when": [
         {
           "kind": [
@@ -669,14 +1284,77 @@
           ],
           "contract_mode": [
             "mock"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "runner",
+          "manual"
+        ],
+        "hint": "Runner Prism smoke or user-run image smoke."
+      },
+      "ttl_seconds": 86400
+    },
+    {
+      "id": "mock_access_control",
+      "description": "Access to the mock is limited as intended for its exposure.",
+      "when": [
+        {
+          "kind": [
+            "contract"
+          ],
+          "contract_mode": [
+            "mock"
+          ],
+          "phase": [
+            "pre_deploy"
+          ]
+        }
+      ],
+      "unless": [],
+      "mandatory": true,
+      "severity": "blocker",
+      "proof": {
+        "sources": [
+          "manual"
+        ],
+        "hint": "Port/network exposure and allowlist."
+      },
+      "ttl_seconds": 86400
+    },
+    {
+      "id": "mock_safe_examples",
+      "description": "Examples served by the mock contain no secrets or real personal data.",
+      "when": [
+        {
+          "kind": [
+            "contract"
+          ],
+          "contract_mode": [
+            "mock"
+          ],
+          "phase": [
+            "pre_deploy"
+          ]
+        }
+      ],
+      "unless": [],
+      "mandatory": true,
+      "severity": "blocker",
+      "proof": {
+        "sources": [
+          "manual",
+          "runner"
+        ],
+        "hint": "Examples review or scan result."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -686,14 +1364,22 @@
         {
           "kind": [
             "adopted"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "manual",
+          "runner"
+        ],
+        "hint": "Project readiness bindings of the adopted stack; without them the rule stays NOT_VERIFIED."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -718,9 +1404,34 @@
       ],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "target",
+      "proof": {
+        "sources": [
+          "target"
+        ],
+        "hint": "Health and critical smoke of the deployed artifact on the target, showing the deployed revision."
+      },
       "ttl_seconds": 3600
+    },
+    {
+      "id": "predeploy_verdict",
+      "description": "A pre-deploy verdict READY or READY_WITH_LIMITATIONS exists for the same revision, artifact, config, target and catalog.",
+      "when": [
+        {
+          "phase": [
+            "post_deploy"
+          ]
+        }
+      ],
+      "unless": [],
+      "mandatory": true,
+      "severity": "blocker",
+      "proof": {
+        "sources": [
+          "derived"
+        ],
+        "hint": "Computed by the resolver from the pre-deploy verdict JSON (--predeploy); records are rejected."
+      },
+      "ttl_seconds": 86400
     },
     {
       "id": "legacy_django_demo",
@@ -729,14 +1440,22 @@
         {
           "legacy_requirement": [
             "legacy_django_demo"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "manual",
+          "runner"
+        ],
+        "hint": "Proof of the historical floor listed in the migration report."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -746,14 +1465,22 @@
         {
           "legacy_requirement": [
             "legacy_django_prototype"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "manual",
+          "runner"
+        ],
+        "hint": "Proof of the historical floor listed in the migration report."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -763,14 +1490,22 @@
         {
           "legacy_requirement": [
             "legacy_django_poc"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "manual",
+          "runner"
+        ],
+        "hint": "Proof of the historical floor listed in the migration report."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -780,14 +1515,22 @@
         {
           "legacy_requirement": [
             "legacy_django_mvp"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "manual",
+          "runner"
+        ],
+        "hint": "Proof of the historical floor listed in the migration report."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -797,14 +1540,22 @@
         {
           "legacy_requirement": [
             "legacy_django_production"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "manual",
+          "runner"
+        ],
+        "hint": "Proof of the historical floor listed in the migration report."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -814,14 +1565,22 @@
         {
           "legacy_requirement": [
             "legacy_django_other"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "manual",
+          "runner"
+        ],
+        "hint": "Proof of the historical floor listed in the migration report."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -831,14 +1590,22 @@
         {
           "legacy_requirement": [
             "legacy_contract_demo"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "manual",
+          "runner"
+        ],
+        "hint": "Proof of the historical floor listed in the migration report."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -848,14 +1615,22 @@
         {
           "legacy_requirement": [
             "legacy_contract_prototype"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "manual",
+          "runner"
+        ],
+        "hint": "Proof of the historical floor listed in the migration report."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -865,14 +1640,22 @@
         {
           "legacy_requirement": [
             "legacy_contract_poc"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "manual",
+          "runner"
+        ],
+        "hint": "Proof of the historical floor listed in the migration report."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -882,14 +1665,22 @@
         {
           "legacy_requirement": [
             "legacy_contract_mvp"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "manual",
+          "runner"
+        ],
+        "hint": "Proof of the historical floor listed in the migration report."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -899,14 +1690,22 @@
         {
           "legacy_requirement": [
             "legacy_contract_production"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "manual",
+          "runner"
+        ],
+        "hint": "Proof of the historical floor listed in the migration report."
+      },
       "ttl_seconds": 86400
     },
     {
@@ -916,14 +1715,22 @@
         {
           "legacy_requirement": [
             "legacy_contract_other"
+          ],
+          "phase": [
+            "pre_deploy"
           ]
         }
       ],
       "unless": [],
       "mandatory": true,
       "severity": "blocker",
-      "proof": "manual_or_runner_artifact",
-      "environment": "local",
+      "proof": {
+        "sources": [
+          "manual",
+          "runner"
+        ],
+        "hint": "Proof of the historical floor listed in the migration report."
+      },
       "ttl_seconds": 86400
     }
   ]

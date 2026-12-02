@@ -1192,6 +1192,27 @@
     },
     "templates/ai/schemas/onboarding-plan.schema.json": {
       "ownership": "template"
+    },
+    "template-core/templates/ai/schemas/readiness-bindings.schema.json": {
+      "ownership": "template"
+    },
+    "template-core/templates/ai/schemas/readiness-evidence.schema.json": {
+      "ownership": "template"
+    },
+    "template-core/templates/ai/schemas/readiness-verdict.schema.json": {
+      "ownership": "template"
+    },
+    "template-core/tests/fixtures/readiness/catalog-v1.json": {
+      "ownership": "template"
+    },
+    "templates/ai/schemas/readiness-bindings.schema.json": {
+      "ownership": "template"
+    },
+    "templates/ai/schemas/readiness-evidence.schema.json": {
+      "ownership": "template"
+    },
+    "templates/ai/schemas/readiness-verdict.schema.json": {
+      "ownership": "template"
     }
   },
   "schema_version": 1
