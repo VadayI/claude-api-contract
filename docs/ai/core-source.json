@@ -256,7 +256,7 @@
   "pin_status": "local",
   "schema_version": 1,
   "source_kind": "local",
-  "source_manifest_digest": "9ca3322a13cb3f5b648570c000a26e99e8c93765f783550359ac357eca906b61",
+  "source_manifest_digest": "03091603e0f5603685405d4987c821f25160a38ee3478113f9b937dbb5e97c41",
   "source_path": "template-core",
   "source_repository": "https://github.com/VadayI/claude-api-contract.git",
   "version": "0.2.0-dev"

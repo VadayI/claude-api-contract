@@ -355,7 +355,7 @@
     },
     "tests/onboarding_fixtures.py": {
       "ownership": "template",
-      "sha256": "6c6b7c91961a25fc3d422cf5243363feab0612ecadd1d9e31941db0cfe186956"
+      "sha256": "2d9c4f6af8a8ccba996801fcf318125dd55dff43f9e9a77332f93dda8e1a10a6"
     },
     "tests/onboarding_inspect_capture.py": {
       "ownership": "template",

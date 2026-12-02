@@ -3,7 +3,11 @@
 Every fixture is built in a temporary directory with Git isolated from the
 developer's configuration. Symbolic links and submodules are recorded straight
 in the index (``update-index --cacheinfo``), so the tests do not depend on the
-host's ability to create links (Windows ``core.symlinks=false``). Secrets are
+host's ability to create links (Windows ``core.symlinks=false``). Git for
+Windows rejects Win32-invalid names (``aux.txt``, ``a:b.txt``, ``<``/``>``) even
+in the index while ``core.protectNTFS`` is on, so fixture Git turns it off; the
+code under test keeps the default and reads such entries only through
+``ls-tree``/``ls-files``/``cat-file``, which do not verify paths. Secrets are
 obviously fake values assembled at runtime, never real credentials.
 """
 
@@ -22,7 +26,10 @@ ENV = {**{key: os.environ[key] for key in ("PATH", "SYSTEMROOT", "TEMP", "TMP") 
        "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull, "GIT_AUTHOR_NAME": "Fixture",
        "GIT_AUTHOR_EMAIL": "fixture@example.invalid", "GIT_COMMITTER_NAME": "Fixture",
        "GIT_COMMITTER_EMAIL": "fixture@example.invalid", "GIT_AUTHOR_DATE": "2026-01-01T00:00:00Z",
-       "GIT_COMMITTER_DATE": "2026-01-01T00:00:00Z"}
+       "GIT_COMMITTER_DATE": "2026-01-01T00:00:00Z",
+       # Git for Windows odrzuca nazwy niedozwolone w Win32 nawet w indeksie (verify_path);
+       # tylko fikstury wyłączają ochronę, kod testowany działa z ustawieniem domyślnym.
+       "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "core.protectNTFS", "GIT_CONFIG_VALUE_0": "false"}
 
 
 def git(repo: Path, *args: str, stdin: bytes | None = None) -> str:

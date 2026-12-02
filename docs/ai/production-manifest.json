@@ -488,7 +488,7 @@
     "docs/ai/core-source.json": {
       "legacy_sha256": "5de06cd00720fd7ca7d2a0b157800496d7bee75fb5408361b9cedba3082daaf2",
       "ownership": "template",
-      "sha256": "09e9a6222f7a90f68e7418aef4309e50edc2e16674f9ac606ca47285ce0479d0"
+      "sha256": "a60c5b486ce59644f3260b4621fa6475ce0285d133876395d6dc2892eeb44b0c"
     },
     "docs/ai/decisions/0001-portable-family-core.md": {
       "legacy_sha256": "567e08c653342cb641461f0e1b6ed23bc73c9dd00cf629f8e10a6c14e2d550d9",
@@ -1060,7 +1060,7 @@
     "template-core/docs/ai/core-manifest.json": {
       "legacy_sha256": "ff6be8fa87f16f5ddbe62e38e2b493191e91f86b857d693ef18b9222cd73eb19",
       "ownership": "template",
-      "sha256": "9ca3322a13cb3f5b648570c000a26e99e8c93765f783550359ac357eca906b61"
+      "sha256": "03091603e0f5603685405d4987c821f25160a38ee3478113f9b937dbb5e97c41"
     },
     "template-core/docs/ai/decisions/0001-portable-family-core.md": {
       "legacy_sha256": "567e08c653342cb641461f0e1b6ed23bc73c9dd00cf629f8e10a6c14e2d550d9",
@@ -1423,7 +1423,7 @@
     },
     "template-core/tests/onboarding_fixtures.py": {
       "ownership": "template",
-      "sha256": "6c6b7c91961a25fc3d422cf5243363feab0612ecadd1d9e31941db0cfe186956"
+      "sha256": "2d9c4f6af8a8ccba996801fcf318125dd55dff43f9e9a77332f93dda8e1a10a6"
     },
     "template-core/tests/onboarding_inspect_capture.py": {
       "ownership": "template",
