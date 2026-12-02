@@ -50,6 +50,8 @@ python template-core/scripts/ai/template_guard.py --root . status
 python template-core/scripts/ai/runner.py --repository . --candidate FULL_SHA --base FULL_SHA --catalog template-core/templates/ai/checks/contract.json --output .ai-runtime/results/full.json
 python template-core/scripts/ai/readiness.py profile.json
 python template-core/scripts/ai/readiness.py profile.json --evidence evidence.json
+python template-core/scripts/ai/readiness_run.py plan --profile staging --phase pre_deploy
+python template-core/scripts/ai/readiness_run.py verdict --run <run>
 python template-core/scripts/ai/onboarding.py inventory --target ~/src/foreign
 python template-core/scripts/ai/onboarding.py report --run-dir <run> --ci-mode local --maturity mvp
 python template-core/scripts/ai/onboarding.py apply --plan <run>/onboarding-plan.json
@@ -61,6 +63,22 @@ and 2 for NOT_VERIFIED or invalid configuration; a post-deploy run also takes
 `--predeploy <pre-deploy verdict.json>`. Neither form deploys or starts services.
 Inputs and referenced proof paths must be non-secret. The P11 agent entry points
 (workflow and role `deployment-readiness`) are in progress.
+
+`readiness_run.py` orchestrates a run in `.ai-runtime/readiness/<run>/` (never
+committed): `plan` composes the run profile for the clean checked-out revision,
+the artifact (`git-tree`, `file:`, `dir:` or `image:sha256:`) and the digest of
+the saved profile's `config_files`, writes the checklist and renders
+`commands.sh`/`commands.ps1` for the user (evidence commands stay commented
+templates); `ingest-runner` accepts one schema-valid runner result for the exact
+commit, tree and bound check catalog (`--source local|github`) and maps it through
+the stack's `templates/ai/readiness-bindings.json` (all bound checks PASS → PASS,
+any FAIL → FAIL, otherwise NOT_VERIFIED); `add-evidence` records a manual or
+target note kept under `docs/deploy/evidence/` or `.ai-runtime/readiness/` after a
+secret scan that never prints the match; `verdict` resolves and stores
+`verdict.json` (post-deploy reads the matching pre-deploy run automatically);
+`save-profile` shows the `project.json` diff and writes only with `--yes`;
+`migrate-maturity` only proposes `maturity` with its `legacy` floor from an old
+`PROJECT.md` stage. Exit codes as above; STOP and invalid input are 2.
 
 ## Profile
 

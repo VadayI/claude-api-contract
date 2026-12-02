@@ -1213,6 +1213,27 @@
     },
     "templates/ai/schemas/readiness-verdict.schema.json": {
       "ownership": "template"
+    },
+    "scripts/ai/readiness_evidence.py": {
+      "ownership": "template"
+    },
+    "scripts/ai/readiness_run.py": {
+      "ownership": "template"
+    },
+    "template-core/scripts/ai/readiness_evidence.py": {
+      "ownership": "template"
+    },
+    "template-core/scripts/ai/readiness_run.py": {
+      "ownership": "template"
+    },
+    "template-core/tests/readiness_fixtures.py": {
+      "ownership": "template"
+    },
+    "template-core/tests/test_readiness_evidence.py": {
+      "ownership": "template"
+    },
+    "template-core/tests/test_readiness_run.py": {
+      "ownership": "template"
     }
   },
   "schema_version": 1

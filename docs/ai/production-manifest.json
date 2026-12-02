@@ -488,7 +488,7 @@
     "docs/ai/core-source.json": {
       "legacy_sha256": "5de06cd00720fd7ca7d2a0b157800496d7bee75fb5408361b9cedba3082daaf2",
       "ownership": "template",
-      "sha256": "1b13712d05b2c97c64a90c32e7f8860c5d784621f062917b5b883b0c2e6a3cc1"
+      "sha256": "3186f628b0b1190bab081b6620c10ed120d860bcd9e9f031f3eaed693c323609"
     },
     "docs/ai/decisions/0001-portable-family-core.md": {
       "legacy_sha256": "567e08c653342cb641461f0e1b6ed23bc73c9dd00cf629f8e10a6c14e2d550d9",
@@ -900,6 +900,14 @@
       "ownership": "template",
       "sha256": "3a0a14268a9a05ed5d429e968efd50daac5ff6a1d2b9708b55b9cb0ad4e77ca7"
     },
+    "scripts/ai/readiness_evidence.py": {
+      "ownership": "template",
+      "sha256": "c8acf019411489143be94436561842e830603694b83314a78ecce73f59187e01"
+    },
+    "scripts/ai/readiness_run.py": {
+      "ownership": "template",
+      "sha256": "badd2e3e0dbf75495f067415423b8f6e19846cf1615b4a93019175ba9fc22624"
+    },
     "scripts/ai/runner.py": {
       "ownership": "template",
       "sha256": "ca084a6e7959e5abf54ab0b7d4ae2cc10de863a9bd4e635e2571b67db51875a7"
@@ -1045,7 +1053,7 @@
     "template-core/README.md": {
       "legacy_sha256": "b951623a3665d695795a76706605fd96dd8e256efbc02be4a22221e1ef0bd853",
       "ownership": "template",
-      "sha256": "9db0488a31f070c2accfa24c1939b788779bf8d122c76edc03bf27d4d0e7c172"
+      "sha256": "a94d1a4afddea586666e122fc206fa3336480037a422ea44bc579296a45ba2c9"
     },
     "template-core/core.json": {
       "legacy_sha256": "047bc3ffe7a45af10591b10000b1b2df46b736a21315b7ba3ea93b5b2481dfdf",
@@ -1060,7 +1068,7 @@
     "template-core/docs/ai/core-manifest.json": {
       "legacy_sha256": "ff6be8fa87f16f5ddbe62e38e2b493191e91f86b857d693ef18b9222cd73eb19",
       "ownership": "template",
-      "sha256": "eb6b28abfc77cccb401e87ca24e09fb9d2f3ad6ea64dd541a16107be9fec723c"
+      "sha256": "c9887d640c4ae4a1797bc5659eb39078e7c0b09875677b7559d625bd918a67b8"
     },
     "template-core/docs/ai/decisions/0001-portable-family-core.md": {
       "legacy_sha256": "567e08c653342cb641461f0e1b6ed23bc73c9dd00cf629f8e10a6c14e2d550d9",
@@ -1243,6 +1251,14 @@
       "legacy_sha256": "ceeb8a761f3dfe8096667234e684f61b664b1dbb47fc0b153dc5fd6266d43381",
       "ownership": "template",
       "sha256": "3a0a14268a9a05ed5d429e968efd50daac5ff6a1d2b9708b55b9cb0ad4e77ca7"
+    },
+    "template-core/scripts/ai/readiness_evidence.py": {
+      "ownership": "template",
+      "sha256": "c8acf019411489143be94436561842e830603694b83314a78ecce73f59187e01"
+    },
+    "template-core/scripts/ai/readiness_run.py": {
+      "ownership": "template",
+      "sha256": "badd2e3e0dbf75495f067415423b8f6e19846cf1615b4a93019175ba9fc22624"
     },
     "template-core/scripts/ai/runner.py": {
       "ownership": "template",
@@ -1445,6 +1461,10 @@
       "ownership": "template",
       "sha256": "375c72eb0d7c33b3ee31f668c7f674c82a521296b9c8cc6500433ac1cae76abd"
     },
+    "template-core/tests/readiness_fixtures.py": {
+      "ownership": "template",
+      "sha256": "3ea696d5af4da567b4f80751f93bcde1712782ec32e77028b3c49473c35b8959"
+    },
     "template-core/tests/test_adapters.py": {
       "legacy_sha256": "7e4cce06cb154cd71f899ca4531d6fbc419c22cba7d806fd590247f9dc8a52fd",
       "ownership": "template",
@@ -1510,6 +1530,14 @@
       "ownership": "template",
       "sha256": "64cde5757c3166facc6c73580ba277041f34812067c1076341cf7e23cb98c73a"
     },
+    "template-core/tests/test_readiness_evidence.py": {
+      "ownership": "template",
+      "sha256": "2f613913a224f6138e44ec266d92c74a400b0b97a6a8a79c9defe53e550aa497"
+    },
+    "template-core/tests/test_readiness_run.py": {
+      "ownership": "template",
+      "sha256": "fcf1c80f1e6ab7f4f3ac529e8439498c50a18125430a61b3044df58859b6e259"
+    },
     "template-core/tests/test_runner.py": {
       "ownership": "template",
       "sha256": "78cd2a0b255c108e893a4a33587013423af7901b7d1018429b4e9deb6f220d76"
@@ -1567,7 +1595,7 @@
     },
     "templates/ai/production-inputs.json": {
       "ownership": "template",
-      "sha256": "9d68f83e0eface70ff2cab1fd58df9338f3d5b5aaad340f31ee916d34af3136e"
+      "sha256": "9a0ec3b7407e021f20f475359aac89012b075df52ed04e8aa68ecbe5ca1b6dda"
     },
     "templates/ai/readiness-catalog.json": {
       "legacy_sha256": "415bf3e0df42fcade7d732d69ce753a0d8422cb6e27177bb2a53e12e55247bc5",
