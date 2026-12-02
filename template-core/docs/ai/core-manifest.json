@@ -355,7 +355,7 @@
     },
     "tests/onboarding_fixtures.py": {
       "ownership": "template",
-      "sha256": "2d9c4f6af8a8ccba996801fcf318125dd55dff43f9e9a77332f93dda8e1a10a6"
+      "sha256": "27f5f2746764c5516db5e35b02a4284ac8ed9843678153700269e3e18a0e7d5f"
     },
     "tests/onboarding_inspect_capture.py": {
       "ownership": "template",
@@ -403,7 +403,7 @@
     },
     "tests/test_onboarding_export.py": {
       "ownership": "template",
-      "sha256": "85c3692388928504650c74bd5411e672521eaf02357e6a54fedcaf285ca49d1f"
+      "sha256": "8f59e4874a23aaa576a6eb8eb4cb8f0f71f1da6e43440b0f4cfff95f9d68ff9b"
     },
     "tests/test_onboarding_git.py": {
       "ownership": "template",

@@ -4,10 +4,12 @@ Every fixture is built in a temporary directory with Git isolated from the
 developer's configuration. Symbolic links and submodules are recorded straight
 in the index (``update-index --cacheinfo``), so the tests do not depend on the
 host's ability to create links (Windows ``core.symlinks=false``). Git for
-Windows rejects Win32-invalid names (``aux.txt``, ``a:b.txt``, ``<``/``>``) even
-in the index while ``core.protectNTFS`` is on, so fixture Git turns it off; the
-code under test keeps the default and reads such entries only through
-``ls-tree``/``ls-files``/``cat-file``, which do not verify paths. Secrets are
+Windows rejects Win32-invalid names (``aux.txt``, ``ab:c.txt``, ``<``/``>``) even
+in the index while ``core.protectNTFS`` is on, so fixture Git turns it off; a
+colon at index 1 (``a:b``) reads as a drive prefix and is rejected regardless,
+so fixtures avoid it. The code under test keeps the default and reads such
+entries only through ``ls-tree``/``ls-files``/``cat-file``, which do not verify
+paths. Secrets are
 obviously fake values assembled at runtime, never real credentials.
 """
 

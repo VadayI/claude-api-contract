@@ -63,7 +63,8 @@ class ExportTests(unittest.TestCase):
         fx.add_index_entry(root, "160000", "sub", oid="3" * 40)
         # Nazwy nieprzenośne tylko przez indeks: na Windows nie da się ich utworzyć w drzewie roboczym.
         fx.add_index_entry(root, "100644", "aux.txt", content=b"reserved\n")
-        fx.add_index_entry(root, "100644", "a:b.txt", content=b"colon\n")
+        # Dwukropek nie na pozycji 1: Git for Windows zawsze odrzuca "a:..." jako literę dysku.
+        fx.add_index_entry(root, "100644", "ab:c.txt", content=b"colon\n")
         return root
 
     def test_revision_plan_excludes_and_quarantines(self):
@@ -78,7 +79,7 @@ class ExportTests(unittest.TestCase):
         excluded = {e["path"]: e["reason"] for e in planned["excluded"]}
         self.assertEqual(excluded, {".env": "secret-path", "secrets/k.txt": "secret-dir",
                                     "conf.py": "secret-content", "link": "symlink", "sub": "submodule",
-                                    "aux.txt": "unportable-path", "a:b.txt": "unportable-path"})
+                                    "aux.txt": "unportable-path", "ab:c.txt": "unportable-path"})
         renamed = {r["path"]: r["dest"] for r in planned["renamed"]}
         self.assertEqual(renamed, {".claude/settings.json": ".claude.target-data/settings.json",
                                    "CLAUDE.md": "CLAUDE.md.target-data", ".mcp.json": ".mcp.json.target-data"})
