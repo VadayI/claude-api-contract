@@ -512,7 +512,7 @@
     "docs/ai/core-source.json": {
       "legacy_sha256": "5de06cd00720fd7ca7d2a0b157800496d7bee75fb5408361b9cedba3082daaf2",
       "ownership": "template",
-      "sha256": "3792bc20d5fff5cc8c78e81d8efe7bcf8b331dd2a679eba6116b6746376789ff"
+      "sha256": "6d4c06aea8c06f4c86c4c1dc14e9cd94450c9fd63b4d99b1608bd078779f6531"
     },
     "docs/ai/decisions/0001-portable-family-core.md": {
       "legacy_sha256": "567e08c653342cb641461f0e1b6ed23bc73c9dd00cf629f8e10a6c14e2d550d9",
@@ -1128,7 +1128,7 @@
     "template-core/docs/ai/core-manifest.json": {
       "legacy_sha256": "ff6be8fa87f16f5ddbe62e38e2b493191e91f86b857d693ef18b9222cd73eb19",
       "ownership": "template",
-      "sha256": "09ab9138620253bb2d031392e4632716ebaf55c6dfa708de9d8299de3b8687fc"
+      "sha256": "e5087d41326d5f508d127e86fd1e419ad50377e13061983dd288ecda58ab4a56"
     },
     "template-core/docs/ai/decisions/0001-portable-family-core.md": {
       "legacy_sha256": "567e08c653342cb641461f0e1b6ed23bc73c9dd00cf629f8e10a6c14e2d550d9",
@@ -1363,7 +1363,7 @@
     },
     "template-core/templates/ai/checks/react.json": {
       "ownership": "template",
-      "sha256": "2310a1675a1a66f79ef8b0564099c4da490c80f825ebaf120d360a7637162b4b"
+      "sha256": "9b89b270e9cda915521ef85cccc7387e96fc6ad72da6c215ca820f58e14d47ec"
     },
     "template-core/templates/ai/checks/workflow-inventory.json": {
       "ownership": "template",
@@ -1654,7 +1654,7 @@
     },
     "templates/ai/checks/react.json": {
       "ownership": "template",
-      "sha256": "2310a1675a1a66f79ef8b0564099c4da490c80f825ebaf120d360a7637162b4b"
+      "sha256": "9b89b270e9cda915521ef85cccc7387e96fc6ad72da6c215ca820f58e14d47ec"
     },
     "templates/ai/checks/workflow-inventory.json": {
       "ownership": "template",

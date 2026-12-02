@@ -231,7 +231,7 @@
     },
     "templates/ai/checks/react.json": {
       "ownership": "template",
-      "sha256": "2310a1675a1a66f79ef8b0564099c4da490c80f825ebaf120d360a7637162b4b"
+      "sha256": "9b89b270e9cda915521ef85cccc7387e96fc6ad72da6c215ca820f58e14d47ec"
     },
     "templates/ai/checks/workflow-inventory.json": {
       "ownership": "template",
