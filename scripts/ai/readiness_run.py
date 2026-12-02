@@ -12,15 +12,18 @@ real ``.env``; commands for the user are rendered, the user runs them (D12).
     python scripts/ai/readiness_run.py add-evidence --run <run> --rule run_stop --source manual --status PASS \
         --note docs/deploy/evidence/staging/run_stop.md --recorded-by deployment-readiness
     python scripts/ai/readiness_run.py verdict --run <run> [--predeploy <pre-deploy verdict.json>]
+    python scripts/ai/readiness_run.py report --run <run>
     python scripts/ai/readiness_run.py save-profile --name staging --target staging --exposure private \
         --data synthetic --config-file docker-compose.yml [--yes]
     python scripts/ai/readiness_run.py migrate-maturity
 
 Writes: ``plan``/``ingest-runner``/``add-evidence``/``verdict`` — only the run
-directory; ``save-profile --yes`` — only ``deployment.<name>`` of
+directory; ``report`` — only ``docs/deploy/readiness/<profile>.md``, its shared
+``.receipt.json`` and, on an ownership conflict, ``<profile>.md.readiness-proposed``
+(``readiness_report.py``); ``save-profile --yes`` — only ``deployment.<name>`` of
 ``docs/project-state/project.json`` after the user saw the diff and agreed;
 ``migrate-maturity`` — nothing (a proposal, P11-13). Exit codes (P10-16): 0 —
-done/READY/READY_WITH_LIMITATIONS, 1 — FAIL/NOT_READY, 2 — NOT_VERIFIED, STOP or
+done/READY/READY_WITH_LIMITATIONS, 1 — FAIL/NOT_READY/report conflict, 2 — NOT_VERIFIED, STOP or
 invalid input.
 """
 
@@ -40,6 +43,7 @@ import time
 import project_state
 import readiness
 import readiness_evidence as rev
+import readiness_report
 from core_paths import contained_entry
 from schema import load_json, validate
 
@@ -255,7 +259,8 @@ def render_commands(root: Path, identifier: str, meta: dict, profile: dict, rows
                                "--recorded-by", "deployment-readiness"]
         lines.append("# " + call + " ".join(quote(part) if not part.startswith("<") else part for part in template))
     lines += ["", "# 3. Verdict (post-deploy reads the matching pre-deploy verdict automatically).",
-              call + " ".join(quote(part) for part in run_tool + ["verdict", "--run", identifier]), ""]
+              call + " ".join(quote(part) for part in run_tool + ["verdict", "--run", identifier]),
+              call + " ".join(quote(part) for part in run_tool + ["report", "--run", identifier]), ""]
     return "\n".join(lines)
 
 
@@ -369,6 +374,13 @@ def command_verdict(args: argparse.Namespace) -> dict:
             "verdict": relative(root, run / "verdict.json"), "deployment_performed": False}
 
 
+def command_report(args: argparse.Namespace) -> dict:
+    """Write the profile's readiness report from the stored verdicts of both phases."""
+    root = args.root.resolve()
+    _, meta, profile = open_run(root, args.run)
+    return readiness_report.report(root, meta["profile_name"], profile, meta)
+
+
 def command_save(args: argparse.Namespace) -> dict:
     """Show (and with ``--yes`` write) one saved deployment profile in project.json."""
     root = args.root.resolve()
@@ -442,6 +454,8 @@ def parser() -> argparse.ArgumentParser:
     resolved.add_argument("--run", required=True)
     resolved.add_argument("--predeploy", type=Path, help="pre-deploy verdict (default: the matching run)")
     resolved.add_argument("--now", type=int)
+    reported = add("report", command_report, "write docs/deploy/readiness/<profile>.md from stored verdicts")
+    reported.add_argument("--run", required=True)
     save = add("save-profile", command_save, "propose or (with --yes) write a saved deployment profile")
     save.add_argument("--name", required=True)
     save.add_argument("--target", choices=readiness.TARGETS, required=True)
@@ -478,7 +492,7 @@ def main(argv: list[str] | None = None) -> int:
     status = result.get("status")
     if status in EXIT:
         return EXIT[status]
-    if status == "FAIL":
+    if status in ("FAIL", "CONFLICT"):
         return 1
     if args.command == "migrate-maturity" and status == "UNRESOLVED":
         return 2

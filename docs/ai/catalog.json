@@ -10,7 +10,8 @@
       "explicit_consumers": [],
       "declared_consumers": [
         "tsp-author",
-        "contract-reviewer"
+        "contract-reviewer",
+        "deployment-readiness"
       ],
       "dependencies": [],
       "review": "Full source retained with explicit P04 runtime/ownership corrections; conservative full-rule packs."
@@ -23,7 +24,8 @@
       "explicit_consumers": [],
       "declared_consumers": [
         "tsp-author",
-        "contract-reviewer"
+        "contract-reviewer",
+        "deployment-readiness"
       ],
       "dependencies": [
         "api-envelope"
@@ -38,7 +40,9 @@
       "explicit_consumers": [],
       "declared_consumers": [
         "tsp-author",
-        "contract-reviewer"
+        "contract-reviewer",
+        "deployment-readiness",
+        "project-onboarding"
       ],
       "dependencies": [],
       "review": "Full source retained with explicit P04 runtime/ownership corrections; conservative full-rule packs."
@@ -51,7 +55,8 @@
       "explicit_consumers": [],
       "declared_consumers": [
         "tsp-author",
-        "contract-reviewer"
+        "contract-reviewer",
+        "deployment-readiness"
       ],
       "dependencies": [
         "auth-contract"
@@ -66,7 +71,8 @@
       "explicit_consumers": [],
       "declared_consumers": [
         "tsp-author",
-        "contract-reviewer"
+        "contract-reviewer",
+        "deployment-readiness"
       ],
       "dependencies": [],
       "review": "Full source retained with explicit P04 runtime/ownership corrections; conservative full-rule packs."
@@ -79,7 +85,8 @@
       "explicit_consumers": [],
       "declared_consumers": [
         "tsp-author",
-        "contract-reviewer"
+        "contract-reviewer",
+        "deployment-readiness"
       ],
       "dependencies": [
         "auth-contract",
@@ -95,7 +102,9 @@
       "explicit_consumers": [],
       "declared_consumers": [
         "tsp-author",
-        "contract-reviewer"
+        "contract-reviewer",
+        "deployment-readiness",
+        "project-onboarding"
       ],
       "dependencies": [],
       "review": "Full source retained with explicit P04 runtime/ownership corrections; conservative full-rule packs."
@@ -108,7 +117,8 @@
       "explicit_consumers": [],
       "declared_consumers": [
         "tsp-author",
-        "contract-reviewer"
+        "contract-reviewer",
+        "deployment-readiness"
       ],
       "dependencies": [
         "no-stubs",
@@ -124,7 +134,9 @@
       "explicit_consumers": [],
       "declared_consumers": [
         "tsp-author",
-        "contract-reviewer"
+        "contract-reviewer",
+        "deployment-readiness",
+        "project-onboarding"
       ],
       "dependencies": [
         "versioning"
@@ -168,7 +180,8 @@
       "explicit_consumers": [],
       "declared_consumers": [
         "tsp-author",
-        "contract-reviewer"
+        "contract-reviewer",
+        "deployment-readiness"
       ],
       "dependencies": [
         "contract-first",
@@ -197,7 +210,9 @@
       "explicit_consumers": [],
       "declared_consumers": [
         "tsp-author",
-        "contract-reviewer"
+        "contract-reviewer",
+        "deployment-readiness",
+        "project-onboarding"
       ],
       "dependencies": [],
       "review": "Full source retained with explicit P04 runtime/ownership corrections; conservative full-rule packs."
@@ -210,7 +225,8 @@
       "explicit_consumers": [],
       "declared_consumers": [
         "tsp-author",
-        "contract-reviewer"
+        "contract-reviewer",
+        "deployment-readiness"
       ],
       "dependencies": [
         "deploy",
@@ -226,7 +242,8 @@
       "explicit_consumers": [],
       "declared_consumers": [
         "tsp-author",
-        "contract-reviewer"
+        "contract-reviewer",
+        "deployment-readiness"
       ],
       "dependencies": [
         "breaking-changes",
@@ -246,7 +263,8 @@
       "explicit_consumers": [],
       "declared_consumers": [
         "tsp-author",
-        "contract-reviewer"
+        "contract-reviewer",
+        "deployment-readiness"
       ],
       "dependencies": [
         "api-envelope",
@@ -284,7 +302,8 @@
       "explicit_consumers": [],
       "declared_consumers": [
         "tsp-author",
-        "contract-reviewer"
+        "contract-reviewer",
+        "deployment-readiness"
       ],
       "dependencies": [
         "endpoint-surface"
@@ -299,7 +318,9 @@
       "explicit_consumers": [],
       "declared_consumers": [
         "tsp-author",
-        "contract-reviewer"
+        "contract-reviewer",
+        "deployment-readiness",
+        "project-onboarding"
       ],
       "dependencies": [
         "breaking-changes"
@@ -376,6 +397,43 @@
       "delivery": "role-pack",
       "read_only": true,
       "reason": "All non-coordinator rules retained during initial production migration."
+    },
+    "deployment-readiness": {
+      "path": "docs/ai/roles/deployment-readiness.md",
+      "rules": [
+        "api-envelope",
+        "auth-contract",
+        "breaking-changes",
+        "contract-first",
+        "deploy",
+        "endpoint-surface",
+        "environment",
+        "examples-validation",
+        "git-operations",
+        "no-stubs",
+        "preflight",
+        "prism-mock",
+        "project-maturity",
+        "spectral-style",
+        "verification",
+        "versioning"
+      ],
+      "delivery": "role-pack",
+      "read_only": false,
+      "reason": "P11 (D04): readiness evidence and report; writes only .ai-runtime/readiness, docs/deploy and project.json after consent."
+    },
+    "project-onboarding": {
+      "path": "docs/ai/roles/project-onboarding.md",
+      "rules": [
+        "breaking-changes",
+        "environment",
+        "git-operations",
+        "preflight",
+        "versioning"
+      ],
+      "delivery": "role-pack",
+      "read_only": false,
+      "reason": "P11 Q2 (D04): role for the P10 project-onboarding workflow; writes only the run directory and the reviewed apply plan."
     }
   },
   "workflows": {
@@ -389,7 +447,8 @@
     "template-sync": "docs/ai/workflows/template-sync.md",
     "audit": "docs/ai/workflows/audit.md",
     "set-language": "docs/ai/workflows/set-language.md",
-    "project-onboarding": "docs/ai/workflows/project-onboarding.md"
+    "project-onboarding": "docs/ai/workflows/project-onboarding.md",
+    "deployment-readiness": "docs/ai/workflows/deployment-readiness.md"
   },
   "legacy_inventory": {
     "agents": 10,

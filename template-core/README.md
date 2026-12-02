@@ -6,7 +6,7 @@ contract repository delivers it from the local source by content digest. The
 delivery decision is [ADR 0001](docs/ai/decisions/0001-portable-family-core.md).
 Integrated so far: P04 production structure, P05 detector/exact-candidate runner
 ([runner.md](docs/ai/runner.md)), P06 CI mode/hooks and the P09 readiness
-resolver (catalog v2 in P11; agent entry points in progress), the P07 project-state migration
+resolver with the P11 readiness agent ([readiness.md](docs/ai/readiness.md): evidence, run CLI, report), the P07 project-state migration
 ([project-state-migration.md](docs/ai/project-state-migration.md)) and session
 continuity ([session-continuity.md](docs/ai/session-continuity.md): start context,
 documentation map, per-session records), with the D17 working-directory gate
@@ -61,8 +61,9 @@ The first readiness form prints a deterministic checklist, not a readiness verdi
 The evidence form returns 0 for READY/READY_WITH_LIMITATIONS, 1 for NOT_READY,
 and 2 for NOT_VERIFIED or invalid configuration; a post-deploy run also takes
 `--predeploy <pre-deploy verdict.json>`. Neither form deploys or starts services.
-Inputs and referenced proof paths must be non-secret. The P11 agent entry points
-(workflow and role `deployment-readiness`) are in progress.
+Inputs and referenced proof paths must be non-secret. The agent entry point is the
+`deployment-readiness` workflow and role ([readiness.md](docs/ai/readiness.md),
+[ADR 0003](docs/ai/decisions/0003-deployment-readiness.md)).
 
 `readiness_run.py` orchestrates a run in `.ai-runtime/readiness/<run>/` (never
 committed): `plan` composes the run profile for the clean checked-out revision,
@@ -78,7 +79,9 @@ secret scan that never prints the match; `verdict` resolves and stores
 `verdict.json` (post-deploy reads the matching pre-deploy run automatically);
 `save-profile` shows the `project.json` diff and writes only with `--yes`;
 `migrate-maturity` only proposes `maturity` with its `legacy` floor from an old
-`PROJECT.md` stage. Exit codes as above; STOP and invalid input are 2.
+`PROJECT.md` stage; `report` writes `docs/deploy/readiness/<profile>.md` with its
+receipt (`readiness_report.py`, block ownership as in onboarding). Exit codes as
+above; a report conflict is 1; STOP and invalid input are 2.
 
 ## Profile
 

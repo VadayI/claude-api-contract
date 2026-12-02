@@ -11,7 +11,10 @@
 #   3. check_breaking.sh     — oasdiff ERR gate (SKIP on first release is a pass)
 #   4. Artifacts present     — openapi.yml + endpoints registry (docs/project-state/, legacy .claude/memory/) non-empty
 #   4b. Registry coverage    — npm run check:endpoints (every openapi.yml operation is in endpoints.json)
-#   5. Auth paths present    — /api/v1/auth/login, /api/v1/auth/refresh, /api/v1/auth/token
+#   5. Auth paths present    — /api/v1/auth/login, /api/v1/auth/refresh, /api/v1/auth/token,
+#                              required only for the user-auth profile (scripts/check_auth_paths.sh:
+#                              project.json features "auth", else PROJECT.md "User auth:").
+#                              admin-only contracts pass without them (Q01b).
 #
 # WARN (non-blocking, exit 0 otherwise) when HEAD is not on any v* tag.
 #
@@ -105,20 +108,12 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# 5. Auth endpoints present in openapi.yml
+# 5. Auth endpoints present in openapi.yml (scaled to the declared auth profile)
 # ---------------------------------------------------------------------------
-echo "[ready] --- 5/5  auth endpoint presence ---"
-if [[ -f openapi.yml ]]; then
-  for path in "/api/v1/auth/login" "/api/v1/auth/refresh" "/api/v1/auth/token"; do
-    if grep -qE "^\s+${path}\s*:" openapi.yml; then
-      ok "auth path $path found."
-    else
-      fail "auth path $path missing from openapi.yml. The mock cannot issue tokens without it. Fix spec/auth.tsp and recompile."
-    fi
-  done
-else
-  fail "openapi.yml missing — auth path check skipped (already counted above)."
-fi
+echo "[ready] --- 5/5  auth endpoint presence (check_auth_paths.sh) ---"
+bash scripts/check_auth_paths.sh
+AUTH_FAILS=$?
+FAILS=$((FAILS + AUTH_FAILS))
 
 # ---------------------------------------------------------------------------
 # tag warning (non-blocking)
