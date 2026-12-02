@@ -223,19 +223,19 @@ def project_links(project: dict, root: Path) -> None:
         contract artifact must be a file path.
     Side effects: Path metadata reads only; no URL fetching, writes or database.
     Schema validity alone never establishes the truth of a capability or evidence.
+    Business rule (P10-7): only ``template.kind: adopted`` (a foreign project taken
+        over by onboarding) may omit the contract section; when present it is
+        checked exactly like for every other kind.
     """
     import readiness
 
-    contract = project["contract"]
-    if not contract.get("url") or not contract.get("digest"):
-        raise ValueError("Contract source requires explicit URL and sha256 digest")
-    url = urlsplit(contract["url"])
-    if url.scheme not in ("https", "http") or not url.hostname or url.username or url.password or url.query or url.fragment:
-        raise ValueError("Contract URL must be HTTP(S) without credentials, query or fragment")
-    if contract["source"] == "repo_pin" and not contract.get("pin"):
-        raise ValueError("Repository contract source requires an explicit pin")
-    safe_name(contract["artifact"])
-    contained(root, contract["artifact"])
+    contract = project.get("contract")
+    if contract is None:
+        # Druga linia obrony obok if/then w schemacie: brak kontraktu tylko dla "adopted".
+        if project["template"]["kind"] != "adopted":
+            raise ValueError("Contract source is required unless template kind is adopted")
+    else:
+        contract_links(contract, root)
     # Wpisy mapy dokumentacji mogą wskazywać katalogi (ADR, rekordy sesji), ale nie
     # pliki ukryte, sekrety ani nie-dokumenty — ta sama reguła co session_context.
     import session_context
@@ -258,6 +258,25 @@ def project_links(project: dict, root: Path) -> None:
             raise ValueError("Saved deployment kind/stage differs from project")
         if profile["features"] != project["features"] or profile.get("legacy") != maturity.get("legacy"):
             raise ValueError("Saved deployment capabilities/legacy differ from project")
+
+
+def contract_links(contract: dict, root: Path) -> None:
+    """Validate contract provenance and its contained artifact path.
+
+    Args: contract is the schema-valid ``contract`` section; root is the project.
+    Returns: None. Raises: ValueError for missing URL/digest/pin, unsafe URLs or
+        an artifact path that is unsafe, linked or a directory.
+    Side effects: Path metadata reads only; no URL fetching, writes or database.
+    """
+    if not contract.get("url") or not contract.get("digest"):
+        raise ValueError("Contract source requires explicit URL and sha256 digest")
+    url = urlsplit(contract["url"])
+    if url.scheme not in ("https", "http") or not url.hostname or url.username or url.password or url.query or url.fragment:
+        raise ValueError("Contract URL must be HTTP(S) without credentials, query or fragment")
+    if contract["source"] == "repo_pin" and not contract.get("pin"):
+        raise ValueError("Repository contract source requires an explicit pin")
+    safe_name(contract["artifact"])
+    contained(root, contract["artifact"])
 
 
 def load_json(path: Path) -> object:

@@ -1,0 +1,46 @@
+[
+  {
+    "Architecture": "amd64",
+    "Comment": "buildkit.dockerfile.v0",
+    "Config": {
+      "Cmd": [
+        "python3"
+      ],
+      "Env": [
+        "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "LANG=C.UTF-8",
+        "GPG_KEY=7169605F62C751356D054A26A821E680E5FA6305",
+        "PYTHON_VERSION=3.13.18",
+        "PYTHON_SHA256=abb0102e6d4ae027509bcb82327d9dd85515b44a3ba8ad538cfc5e9847029f68"
+      ]
+    },
+    "Created": "2026-12-01T00:00:00Z",
+    "GraphDriver": {
+      "Data": {
+        "SourceDir": "/var/lib/docker/vfs/dir/1d14a8fac4a39acdc19b087cbb427ca9d04ed3f85ef9cce23d42e876135fd9af"
+      },
+      "Name": "vfs"
+    },
+    "Id": "sha256:1027b00b5e347f838a953a6788820eaa24d51a61a13570020011bb85b86ae598",
+    "Metadata": {
+      "LastTagTime": "0001-01-01T00:00:00Z"
+    },
+    "Os": "linux",
+    "RepoDigests": [
+      "python@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7"
+    ],
+    "RepoTags": [
+      "python:3.13-slim"
+    ],
+    "RootFS": {
+      "Layers": [
+        "sha256:54ae9782e24f4abba5eebc5cc388f983b590abb011b69f20e0e592240bb7a698",
+        "sha256:44c47efe01a11b4195ee9e7ec5f9a2b5d3470b9d598a60e249274490a466289a",
+        "sha256:4a70c909e606e9b43c928c8e3a4e2597f16851acb82fe02120cd6cf54bc6b79e",
+        "sha256:38d5992455ab6eb72ae9048fbf38b995a0158315199c3be290c129bd76b6f69d"
+      ],
+      "Type": "layers"
+    },
+    "Size": 118307198
+  }
+]

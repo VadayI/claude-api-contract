@@ -135,7 +135,8 @@
           "type": "string",
           "pattern": "^sha256:[0-9a-f]{64}$"
         }
-      }
+      },
+      "description": "Required for every template kind except adopted (a foreign project may have no API contract)."
     },
     "documentation": {
       "type": "object",
@@ -168,10 +169,29 @@
     "git",
     "orchestration",
     "maturity",
-    "contract",
     "documentation",
     "features",
     "deployment"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "if": {
+    "type": "object",
+    "properties": {
+      "template": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "adopted"
+          }
+        }
+      }
+    }
+  },
+  "else": {
+    "type": "object",
+    "required": [
+      "contract"
+    ]
+  }
 }

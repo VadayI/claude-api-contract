@@ -125,6 +125,32 @@ class SchemaTests(unittest.TestCase):
             with self.subTest(path=unsafe), self.assertRaises(ValueError):
                 schema.project_links(self.project, self.root)
 
+    def test_contract_optional_only_for_adopted(self):
+        """P10-7: an adopted project may omit contract; every other kind still requires it."""
+        schema.check_schema(self.project_schema)
+        adopted = copy.deepcopy(self.project)
+        del adopted["contract"]
+        adopted["template"] = {"kind": "adopted", "is_scaffold": False}
+        adopted["features"] = []
+        schema.validate(adopted, self.project_schema)
+        schema.project_links(adopted, self.root)
+        for kind in ("react", "django", "contract"):
+            candidate = copy.deepcopy(adopted)
+            candidate["template"]["kind"] = kind
+            with self.subTest(kind=kind):
+                with self.assertRaises(ValueError):
+                    schema.validate(candidate, self.project_schema)
+                # Strażnik w project_links działa także bez walidacji schematu.
+                with self.assertRaisesRegex(ValueError, "unless template kind is adopted"):
+                    schema.project_links(candidate, self.root)
+        # Kontrakt obecny w projekcie "adopted" jest sprawdzany jak dla innych rodzajów.
+        adopted["contract"] = copy.deepcopy(self.project["contract"])
+        schema.validate(adopted, self.project_schema)
+        schema.project_links(adopted, self.root)
+        adopted["contract"]["url"] = "https://user:secret@example.invalid/x"
+        with self.assertRaises(ValueError):
+            schema.project_links(adopted, self.root)
+
 
 if __name__ == "__main__":
     unittest.main()

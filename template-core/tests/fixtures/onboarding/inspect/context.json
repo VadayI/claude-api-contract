@@ -1,0 +1,17 @@
+[
+  {
+    "Endpoints": {
+      "docker": {
+        "Host": "unix:///var/run/docker.sock",
+        "SkipTLSVerify": false
+      }
+    },
+    "Metadata": {},
+    "Name": "default",
+    "Storage": {
+      "MetadataPath": "<IN MEMORY>",
+      "TLSPath": "<IN MEMORY>"
+    },
+    "TLSMaterial": {}
+  }
+]

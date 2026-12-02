@@ -2,6 +2,15 @@
 
 > Rolling snapshot. Read FIRST when joining the project; updated LAST at end of session (`/handoff` or `/wrap-up`).
 
+## 2026-12-01 — P10 project onboarding in the core
+
+Branch `feat/p10-onboarding` from `main`. Nothing is merged (D01).
+
+- `onboarding.py` (inventory, export, Docker isolation plan/check, probe, `REPORT.md` with ownership markers and receipt, reviewed `apply`), portable workflow `project-onboarding`, core ADR 0002, schemas; Windows portability (`O_BINARY`, Git-for-Windows-safe test fixtures).
+- Sessions: `docs/sessions/20261201T142244Z-claude-99d649.md`, `20261201T152903Z-claude-826f2c.md`, `20261201T155034Z-claude-05aacb.md`.
+- Native Windows `-Step Test` OK (4th run, after test-fixture portability fixes). Manual acceptance 2026-12-02 on `sublix_manager_v2` (WSL, Docker Desktop) — PASS: (a) audit-only via Claude Code and Codex (target tree hash unchanged), (b) isolation positive and negative runs, (c) `/mnt` target → D17 STOP, (d) apply + `/adopt --dry-run --report` with both negatives. Still NOT_VERIFIED: native PowerShell isolation scripts, a real `/adopt`.
+- Next: share and checks, merge on command (Round 1); Django/React repin to the integrated core; then P11.
+
 ## 2026-11-29 — P08b Git lifecycle: release, one branch, template guard, 1200 lines
 
 Branch `chore/p08b-git-lifecycle` from `main`. Nothing is merged (D01).

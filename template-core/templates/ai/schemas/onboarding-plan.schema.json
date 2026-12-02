@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Onboarding apply plan v1",
+  "description": "Writes into a foreign project that onboarding.py apply may perform, bound to the reviewed content and to the target state at planning time (P10, plan section 4.1 apply).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "target",
+    "revision",
+    "source",
+    "files",
+    "plan_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "target": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Absolute path of the target project."
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64}|NO_GIT|NOT_VERIFIED)$",
+      "description": "HEAD of the audited revision, or why there is none."
+    },
+    "source": {
+      "type": "string",
+      "const": "report"
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "action",
+          "expected",
+          "sha256",
+          "bytes",
+          "source"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Target-relative POSIX path; apply also enforces a fixed allowlist."
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "create",
+              "replace"
+            ]
+          },
+          "expected": {
+            "type": "string",
+            "pattern": "^(?:absent|sha256:[0-9a-f]{64})$",
+            "description": "Target state when the plan was made."
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^report/[^\\\\]+$",
+            "description": "Run-relative file holding the content to write."
+          }
+        }
+      }
+    },
+    "plan_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}

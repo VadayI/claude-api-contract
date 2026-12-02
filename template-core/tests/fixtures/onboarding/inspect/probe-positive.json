@@ -1,0 +1,50 @@
+{
+  "egress": [
+    {
+      "error": "ENETUNREACH",
+      "result": "blocked",
+      "target": "1.1.1.1:53"
+    },
+    {
+      "error": "ENETUNREACH",
+      "result": "blocked",
+      "target": "8.8.8.8:443"
+    }
+  ],
+  "env_names": [
+    "GPG_KEY",
+    "HOME",
+    "HOSTNAME",
+    "LANG",
+    "PATH",
+    "PYTHONDONTWRITEBYTECODE",
+    "PYTHON_SHA256",
+    "PYTHON_VERSION"
+  ],
+  "gid": 10001,
+  "groups": [
+    10001
+  ],
+  "interfaces": [
+    "lo"
+  ],
+  "python": "3.13.18",
+  "schema_version": 1,
+  "sockets": {
+    "found": [],
+    "truncated": false
+  },
+  "status": {
+    "cap_eff": "0000000000000000",
+    "no_new_privs": 1,
+    "seccomp": 2
+  },
+  "tool": "onboarding_probe",
+  "uid": 10001,
+  "writes": {
+    "/": "denied",
+    "/tmp": "allowed",
+    "/work": "denied",
+    "/work/project": "denied"
+  }
+}
