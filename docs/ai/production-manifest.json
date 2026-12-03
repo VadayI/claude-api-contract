@@ -512,7 +512,7 @@
     "docs/ai/core-source.json": {
       "legacy_sha256": "5de06cd00720fd7ca7d2a0b157800496d7bee75fb5408361b9cedba3082daaf2",
       "ownership": "template",
-      "sha256": "6d4c06aea8c06f4c86c4c1dc14e9cd94450c9fd63b4d99b1608bd078779f6531"
+      "sha256": "4066d289a71238cf7d528777a7f98973ba985bd08a3d30632e9f700b8d4c60f7"
     },
     "docs/ai/decisions/0001-portable-family-core.md": {
       "legacy_sha256": "567e08c653342cb641461f0e1b6ed23bc73c9dd00cf629f8e10a6c14e2d550d9",
@@ -962,7 +962,7 @@
     },
     "scripts/ai/readiness_run.py": {
       "ownership": "template",
-      "sha256": "db685023ceaf69184b9646cfe7f884c6f1a3b0bb91f9ad30ee6564fcee63feec"
+      "sha256": "8e818d50aed5e4feaa9648117e059d08bf6ed2b35b05745a990959100fcb4ab5"
     },
     "scripts/ai/runner.py": {
       "ownership": "template",
@@ -1128,7 +1128,7 @@
     "template-core/docs/ai/core-manifest.json": {
       "legacy_sha256": "ff6be8fa87f16f5ddbe62e38e2b493191e91f86b857d693ef18b9222cd73eb19",
       "ownership": "template",
-      "sha256": "e5087d41326d5f508d127e86fd1e419ad50377e13061983dd288ecda58ab4a56"
+      "sha256": "c3050be3e75559eb6c6a4e0c641a2b07d9579e3f2da10b1108f47109c1ef5aea"
     },
     "template-core/docs/ai/decisions/0001-portable-family-core.md": {
       "legacy_sha256": "567e08c653342cb641461f0e1b6ed23bc73c9dd00cf629f8e10a6c14e2d550d9",
@@ -1330,7 +1330,7 @@
     },
     "template-core/scripts/ai/readiness_run.py": {
       "ownership": "template",
-      "sha256": "db685023ceaf69184b9646cfe7f884c6f1a3b0bb91f9ad30ee6564fcee63feec"
+      "sha256": "8e818d50aed5e4feaa9648117e059d08bf6ed2b35b05745a990959100fcb4ab5"
     },
     "template-core/scripts/ai/runner.py": {
       "ownership": "template",
@@ -1612,7 +1612,7 @@
     },
     "template-core/tests/test_readiness_run.py": {
       "ownership": "template",
-      "sha256": "fcf1c80f1e6ab7f4f3ac529e8439498c50a18125430a61b3044df58859b6e259"
+      "sha256": "762aebce0acaf36f1efc8ff1253092c0e288de15436fa2587bf33f7e0d165606"
     },
     "template-core/tests/test_runner.py": {
       "ownership": "template",

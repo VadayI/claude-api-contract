@@ -199,7 +199,7 @@
     },
     "scripts/ai/readiness_run.py": {
       "ownership": "template",
-      "sha256": "db685023ceaf69184b9646cfe7f884c6f1a3b0bb91f9ad30ee6564fcee63feec"
+      "sha256": "8e818d50aed5e4feaa9648117e059d08bf6ed2b35b05745a990959100fcb4ab5"
     },
     "scripts/ai/runner.py": {
       "ownership": "template",
@@ -479,7 +479,7 @@
     },
     "tests/test_readiness_run.py": {
       "ownership": "template",
-      "sha256": "fcf1c80f1e6ab7f4f3ac529e8439498c50a18125430a61b3044df58859b6e259"
+      "sha256": "762aebce0acaf36f1efc8ff1253092c0e288de15436fa2587bf33f7e0d165606"
     },
     "tests/test_runner.py": {
       "ownership": "template",

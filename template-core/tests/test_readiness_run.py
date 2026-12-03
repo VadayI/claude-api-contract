@@ -2,7 +2,9 @@
 
 import copy
 import json
+import os
 from pathlib import Path
+import shlex
 import sys
 import unittest
 
@@ -200,6 +202,10 @@ class RunTests(unittest.TestCase):
         powershell = (run / "commands.ps1").read_text(encoding="utf-8")
         live = [line for line in bash.splitlines() if line and not line.startswith("#")]
         self.assertTrue(any("runner.py" in line and self.project.head in line for line in live))
+        # Polecenia używają interpretera, którym uruchomiono plan (nie systemowego python3).
+        expected = shlex.quote(sys.executable) if os.name != "nt" else "python3"
+        self.assertTrue(all(line.startswith(expected + " ") for line in live
+                            if not line.startswith(("set ", "#!"))), live)
         self.assertFalse(any("add-evidence" in line for line in live))
         self.assertIn("--status <PASS|FAIL|NOT_APPLICABLE>", bash)
         self.assertTrue(all(line.startswith(("& ", "$ErrorActionPreference")) for line in powershell.splitlines()

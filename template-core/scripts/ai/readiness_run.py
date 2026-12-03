@@ -209,7 +209,10 @@ def render_commands(root: Path, identifier: str, meta: dict, profile: dict, rows
     def quote(value: str) -> str:
         return shlex.quote(value) if shell == "bash" else "'" + value.replace("'", "''") + "'"
 
-    python = "python3" if shell == "bash" else "python"
+    # Ten sam interpreter co `plan` (systemowy python3 bywa starszy niż 3.13, np. w WSL),
+    # o ile skrypt jest dla tej samej rodziny systemów; inaczej nazwa z PATH.
+    native = (shell == "bash") == (os.name != "nt")
+    python = sys.executable if native and sys.executable else ("python3" if shell == "bash" else "python")
     run_tool = [python, script_path(root, "readiness_run.py")]
     call = "" if shell == "bash" else "& "
     lines = (["#!/usr/bin/env bash"] if shell == "bash" else []) + [
