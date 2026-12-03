@@ -24,6 +24,14 @@ never from a linked worktree.
 - Never read a real `.env` and never print secret values; notes hold non-secret
   output only (`add-evidence` refuses secret patterns).
 - Never invent a PASS. A rule without shown output stays NOT_VERIFIED.
+- The user's machine runs other projects. Never suggest commands that stop
+  containers you did not start or the whole runtime (`docker stop`/`rm` of
+  foreign containers, restarting Docker Desktop, `wsl --shutdown`). Never assume a
+  fixed host port is free: publish targets as `-p 127.0.0.1::<container port>`
+  and read the address with `docker port`, or let a script pick a free port.
+- Run/stop evidence must show the stop: after stopping, the address refuses
+  connections and nothing listens on the port. Stop by the port or the container
+  name, not only a wrapper process (`npx`, shell).
 - Writes: only `.ai-runtime/readiness/**`, `docs/deploy/evidence/**`,
   `docs/deploy/readiness/**`, and `deployment.<name>` in
   `docs/project-state/project.json` after the user agreed to the shown diff. No

@@ -529,7 +529,7 @@
     },
     "docs/ai/generated/adapters-manifest.json": {
       "ownership": "template",
-      "sha256": "6ce1ef60e3bf5ed6b72434ad7378534a09bed8c72939255e38482706526e0f2d"
+      "sha256": "db74c8548c799f586e048d0284cb765d0355eb9f9ca4567f058b6db80615e960"
     },
     "docs/ai/generated/role-packs/contract-reviewer.md": {
       "ownership": "template",
@@ -731,7 +731,7 @@
     },
     "docs/ai/workflows/deployment-readiness.md": {
       "ownership": "template",
-      "sha256": "f8532ee8d8c521399323b084af4bbd6d7fdfeee748fa03371e222c046cfd8d34"
+      "sha256": "98b4c608b08d4dfb63f19b94d18d25e3fbac1fcfbdf7419ed656d71675dc577b"
     },
     "docs/ai/workflows/doctor.md": {
       "ownership": "template",
