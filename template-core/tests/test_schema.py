@@ -125,6 +125,32 @@ class SchemaTests(unittest.TestCase):
             with self.subTest(path=unsafe), self.assertRaises(ValueError):
                 schema.project_links(self.project, self.root)
 
+    def test_saved_deployment_profiles(self):
+        """P11-3: saved profiles hold target/exposure/data/config files, never run identities."""
+        saved = {"target": "staging", "exposure": "private", "data": "synthetic",
+                 "config_files": ["deploy/nginx.conf", ".env.example"], "description": "Staging VPS"}
+        self.project["deployment"] = {"staging": saved}
+        schema.validate(self.project, self.project_schema)
+        schema.project_links(self.project, self.root)
+        self.assertEqual(list(self.root.iterdir()), [])
+        for change in ({"artifact": "sha256:" + "a" * 64}, {"revision": "a" * 40}, {"phase": "pre_deploy"},
+                       {"target": "production"}):
+            self.project["deployment"] = {"staging": saved | change}
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                schema.validate(self.project, self.project_schema)
+        for name, profile in (("Staging", saved), ("staging", saved | {"config_files": [".env"]}),
+                              ("staging", saved | {"config_files": ["../outside.yml"]}),
+                              ("staging", saved | {"contract_mode": "mock"})):
+            self.project["deployment"] = {name: profile}
+            with self.subTest(name=name, profile=profile), self.assertRaises(ValueError):
+                schema.project_links(self.project, self.root)
+        self.project["template"]["kind"] = "contract"
+        self.project["deployment"] = {"mock": saved}
+        with self.assertRaisesRegex(ValueError, "artifact/mock"):
+            schema.project_links(self.project, self.root)
+        self.project["deployment"] = {"mock": saved | {"contract_mode": "mock"}}
+        schema.project_links(self.project, self.root)
+
     def test_contract_optional_only_for_adopted(self):
         """P10-7: an adopted project may omit contract; every other kind still requires it."""
         schema.check_schema(self.project_schema)

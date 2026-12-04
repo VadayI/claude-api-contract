@@ -6,7 +6,7 @@ contract repository delivers it from the local source by content digest. The
 delivery decision is [ADR 0001](docs/ai/decisions/0001-portable-family-core.md).
 Integrated so far: P04 production structure, P05 detector/exact-candidate runner
 ([runner.md](docs/ai/runner.md)), P06 CI mode/hooks and the P09 readiness
-resolver (delivered, no agent entry point yet), the P07 project-state migration
+resolver with the P11 readiness agent ([readiness.md](docs/ai/readiness.md): evidence, run CLI, report), the P07 project-state migration
 ([project-state-migration.md](docs/ai/project-state-migration.md)) and session
 continuity ([session-continuity.md](docs/ai/session-continuity.md): start context,
 documentation map, per-session records), with the D17 working-directory gate
@@ -50,6 +50,8 @@ python template-core/scripts/ai/template_guard.py --root . status
 python template-core/scripts/ai/runner.py --repository . --candidate FULL_SHA --base FULL_SHA --catalog template-core/templates/ai/checks/contract.json --output .ai-runtime/results/full.json
 python template-core/scripts/ai/readiness.py profile.json
 python template-core/scripts/ai/readiness.py profile.json --evidence evidence.json
+python template-core/scripts/ai/readiness_run.py plan --profile staging --phase pre_deploy
+python template-core/scripts/ai/readiness_run.py verdict --run <run>
 python template-core/scripts/ai/onboarding.py inventory --target ~/src/foreign
 python template-core/scripts/ai/onboarding.py report --run-dir <run> --ci-mode local --maturity mvp
 python template-core/scripts/ai/onboarding.py apply --plan <run>/onboarding-plan.json
@@ -57,10 +59,36 @@ python template-core/scripts/ai/onboarding.py apply --plan <run>/onboarding-plan
 
 The first readiness form prints a deterministic checklist, not a readiness verdict.
 The evidence form returns 0 for READY/READY_WITH_LIMITATIONS, 1 for NOT_READY,
-and 2 for NOT_VERIFIED or invalid configuration. Neither form deploys or starts
-services. Inputs and referenced proof paths must be non-secret.
+and 2 for NOT_VERIFIED or invalid configuration; a post-deploy run also takes
+`--predeploy <pre-deploy verdict.json>`. Neither form deploys or starts services.
+Inputs and referenced proof paths must be non-secret. The agent entry point is the
+`deployment-readiness` workflow and role ([readiness.md](docs/ai/readiness.md),
+[ADR 0003](docs/ai/decisions/0003-deployment-readiness.md)).
+
+`readiness_run.py` orchestrates a run in `.ai-runtime/readiness/<run>/` (never
+committed): `plan` composes the run profile for the clean checked-out revision,
+the artifact (`git-tree`, `file:`, `dir:` or `image:sha256:`) and the digest of
+the saved profile's `config_files`, writes the checklist and renders
+`commands.sh`/`commands.ps1` for the user (evidence commands stay commented
+templates); `ingest-runner` accepts one schema-valid runner result for the exact
+commit, tree and bound check catalog (`--source local|github`) and maps it through
+the stack's `templates/ai/readiness-bindings.json` (all bound checks PASS → PASS,
+any FAIL → FAIL, otherwise NOT_VERIFIED); `add-evidence` records a manual or
+target note kept under `docs/deploy/evidence/` or `.ai-runtime/readiness/` after a
+secret scan that never prints the match; `verdict` resolves and stores
+`verdict.json` (post-deploy reads the matching pre-deploy run automatically);
+`save-profile` shows the `project.json` diff and writes only with `--yes`;
+`migrate-maturity` only proposes `maturity` with its `legacy` floor from an old
+`PROJECT.md` stage; `report` writes `docs/deploy/readiness/<profile>.md` with its
+receipt (`readiness_report.py`, block ownership as in onboarding). Exit codes as
+above; a report conflict is 1; STOP and invalid input are 2.
 
 ## Profile
+
+A run profile is composed per run (`readiness.compose`) from
+`docs/project-state/project.json` — kind, `maturity.stage`, `features`,
+`maturity.legacy` — one saved profile `deployment.<name>` (target, exposure,
+data, `contract_mode` for contracts, `config_files`) and the run identities:
 
 ```json
 {
@@ -71,8 +99,9 @@ services. Inputs and referenced proof paths must be non-secret.
   "data": "synthetic",
   "features": [],
   "phase": "pre_deploy",
-  "artifact": "sha256:actual-artifact-digest",
-  "config": "sha256:non-secret-target-configuration-digest"
+  "revision": "<40 or 64 hex commit>",
+  "artifact": "git-tree:<tree sha> | sha256:<64 hex> | image:sha256:<64 hex>",
+  "config": "sha256:<digest of the declared non-secret config files>"
 }
 ```
 
@@ -82,14 +111,20 @@ Features must explicitly list verified persistence/workers/auth/schema/frontend/
 integrations capabilities. Contract profiles also select `contract_mode` artifact
 or mock; artifact readiness never proves a backend. Adopted stacks need an
 explicit mapping of their inherited checks. Unknown/missing settings fail closed.
+Saved profiles never hold `revision`, `artifact`, `config` or `phase`.
 
 ## Evidence and verdicts
 
-Each record has `id`, `status`, `artifact`, `config`, `phase`, `profile_digest`,
-`catalog_digest`, Unix `observed_at`, and a sanitized relative `evidence` path.
-The resolver binds records to the entire profile and catalog, rejects duplicate
-IDs and unsafe paths, and expires evidence according to each rule's TTL. Records
-from another target, artifact, config or phase cannot satisfy this run.
+Catalog v2 names, for every rule, its phase in each applicability predicate and
+the evidence sources it accepts (`runner`, `manual`, `target`; `derived` only for
+`predeploy_verdict`). Each record has `id`, `status`, `source`, `artifact`,
+`config`, `phase`, `revision`, `profile_digest`, `catalog_digest`, integer Unix
+`observed_at`, a sanitized relative `evidence` path and optionally `recorded_by`
+(schema `templates/ai/schemas/readiness-evidence.schema.json`). The resolver
+binds records to the entire profile and catalog, rejects duplicate IDs, unknown
+fields and unsafe paths, ignores a source the rule does not accept, and expires
+evidence according to each rule's TTL. Records from another revision, target,
+artifact, config or phase cannot satisfy this run.
 
 The resolver checks structure/binding, not the truth of self-reported proof. P05
 runner artifacts and P11 reviewed manual evidence must provide that provenance.
@@ -97,9 +132,15 @@ A valid JSON saying PASS by itself is not operational evidence. Mandatory FAIL
 wins over missing proof; missing/expired evidence and mandatory NOT_APPLICABLE
 mean NOT_VERIFIED. Only optional deficiencies become READY_WITH_LIMITATIONS.
 
-Pre-deploy health means a demonstrated artifact startup, not deployment to the
-destination. Post-deploy additionally requires an actual target smoke of the same
-artifact/config. An inaccessible host cannot be declared verified from a build.
+Pre-deploy covers the local requirements and target checks possible before the
+start (for example Django `check --deploy` on the target). Post-deploy covers the
+deployed state (target smoke, TLS/ingress, consumer artifact, React auth/CORS)
+plus `predeploy_verdict`, which the resolver derives itself: a fresh READY or
+READY_WITH_LIMITATIONS pre-deploy verdict for exactly the same profile and
+catalog passes, a bound NOT_READY fails, anything else is NOT_VERIFIED. An
+inaccessible host cannot be declared verified from a build. Verdict v2 adds
+`phase`, integer `evaluated_at` and per-check `reason`
+(`templates/ai/schemas/readiness-verdict.schema.json`).
 
 ## Historical floors
 

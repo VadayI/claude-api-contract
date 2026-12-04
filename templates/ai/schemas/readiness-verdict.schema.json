@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Readiness verdict v2",
+  "description": "Output of readiness.verdict for one run profile; deployment is never performed by the resolver.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "verdict",
+    "phase",
+    "evaluated_at",
+    "profile_digest",
+    "catalog_digest",
+    "profile",
+    "checks",
+    "deployment_performed"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 2
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "READY",
+        "READY_WITH_LIMITATIONS",
+        "NOT_READY",
+        "NOT_VERIFIED"
+      ]
+    },
+    "phase": {
+      "type": "string",
+      "enum": [
+        "pre_deploy",
+        "post_deploy"
+      ]
+    },
+    "evaluated_at": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "profile_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "catalog_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "profile": {
+      "type": "object",
+      "description": "Run profile; validated by readiness.validate."
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "mandatory",
+          "status",
+          "reason"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "mandatory": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PASS",
+              "FAIL",
+              "NOT_APPLICABLE",
+              "NOT_VERIFIED"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "evidence",
+              "missing",
+              "binding",
+              "source",
+              "stale",
+              "mandatory_not_applicable",
+              "predeploy_missing",
+              "predeploy_binding",
+              "predeploy_stale",
+              "predeploy_not_ready",
+              "predeploy_not_verified",
+              "predeploy_ready"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "runner",
+              "manual",
+              "target",
+              "derived"
+            ]
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 1
+          },
+          "observed_at": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expires_at": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "deployment_performed": {
+      "type": "boolean",
+      "const": false
+    }
+  }
+}

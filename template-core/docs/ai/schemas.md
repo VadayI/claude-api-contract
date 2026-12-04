@@ -42,9 +42,20 @@ settings. P07 migrates legacy settings and registries with the procedures in
 overwrite project settings.
 
 Legacy maturity data is checked against the existing P09 resolver's historical
-floors. Saved deployment profiles use that resolver and must match the project's
-kind, stage, capabilities and legacy provenance. Empty deployment maps are allowed
-before selecting a deployment target; they are not readiness evidence.
+floors. `deployment` maps lowercase profile names to saved profiles: `target`,
+`exposure`, `data`, `config_files` (contained POSIX paths, never a real `.env`,
+`secrets/` or `credentials/`; `*.example` allowed), `contract_mode` for contract
+projects only and an optional `description`. Saved profiles never hold run
+identities (`revision`, `artifact`, `config`, `phase`) or the project's own
+stage, kind, features or legacy floor: `readiness.compose` takes those from the
+project for each run (P11-3). Empty deployment maps are allowed before selecting
+a deployment target; they are not readiness evidence.
+
+Readiness documents (P11): `readiness-evidence.schema.json` (records bound to one
+run profile and catalog), `readiness-verdict.schema.json` (verdict v2) and
+`readiness-bindings.schema.json` (stack-owned map from rule IDs to runner check
+IDs). The bundled vocabulary has no `number` type, so timestamps are integer
+Unix seconds; absent facts are omitted rather than `null`.
 
 ## Instruction catalog
 

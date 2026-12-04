@@ -1192,6 +1192,87 @@
     },
     "templates/ai/schemas/onboarding-plan.schema.json": {
       "ownership": "template"
+    },
+    "template-core/templates/ai/schemas/readiness-bindings.schema.json": {
+      "ownership": "template"
+    },
+    "template-core/templates/ai/schemas/readiness-evidence.schema.json": {
+      "ownership": "template"
+    },
+    "template-core/templates/ai/schemas/readiness-verdict.schema.json": {
+      "ownership": "template"
+    },
+    "template-core/tests/fixtures/readiness/catalog-v1.json": {
+      "ownership": "template"
+    },
+    "templates/ai/schemas/readiness-bindings.schema.json": {
+      "ownership": "template"
+    },
+    "templates/ai/schemas/readiness-evidence.schema.json": {
+      "ownership": "template"
+    },
+    "templates/ai/schemas/readiness-verdict.schema.json": {
+      "ownership": "template"
+    },
+    "scripts/ai/readiness_evidence.py": {
+      "ownership": "template"
+    },
+    "scripts/ai/readiness_run.py": {
+      "ownership": "template"
+    },
+    "template-core/scripts/ai/readiness_evidence.py": {
+      "ownership": "template"
+    },
+    "template-core/scripts/ai/readiness_run.py": {
+      "ownership": "template"
+    },
+    "template-core/tests/readiness_fixtures.py": {
+      "ownership": "template"
+    },
+    "template-core/tests/test_readiness_evidence.py": {
+      "ownership": "template"
+    },
+    "template-core/tests/test_readiness_run.py": {
+      "ownership": "template"
+    },
+    "docs/ai/roles/deployment-readiness.md": {
+      "ownership": "template"
+    },
+    "docs/ai/roles/project-onboarding.md": {
+      "ownership": "template"
+    },
+    "docs/ai/workflows/deployment-readiness.md": {
+      "ownership": "template"
+    },
+    "docs/ai/readiness.md": {
+      "ownership": "template"
+    },
+    "docs/ai/decisions/0003-deployment-readiness.md": {
+      "ownership": "template"
+    },
+    "template-core/docs/ai/readiness.md": {
+      "ownership": "template"
+    },
+    "template-core/docs/ai/decisions/0003-deployment-readiness.md": {
+      "ownership": "template"
+    },
+    "scripts/ai/readiness_report.py": {
+      "ownership": "template"
+    },
+    "template-core/scripts/ai/readiness_report.py": {
+      "ownership": "template"
+    },
+    "template-core/tests/test_readiness_report.py": {
+      "ownership": "template"
+    },
+    "scripts/check_auth_paths.sh": {
+      "ownership": "template"
+    },
+    "templates/ai/readiness-bindings.json": {
+      "ownership": "template"
+    },
+    "tests/test_check_auth_paths.py": {
+      "ownership": "template"
     }
   },
   "schema_version": 1

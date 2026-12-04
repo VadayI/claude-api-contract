@@ -8,6 +8,10 @@
       "ownership": "template",
       "sha256": "5776ad75ca1ee02537d25e0c3f9f3a7032b2eeea1eb0e209b7dac3ecdfa9cf7c"
     },
+    ".agents/skills/deployment-readiness/SKILL.md": {
+      "ownership": "template",
+      "sha256": "c7027817e3bdd6bc324bb90bcd206e2bcdf5ed9b66bc0d6bcbc260b7a2cbfa82"
+    },
     ".agents/skills/doctor/SKILL.md": {
       "ownership": "template",
       "sha256": "e900a83dc20b53e49a0422f775a58ef8a11fd129032c3da50ccd6f455ca5557b"
@@ -44,6 +48,14 @@
       "ownership": "template",
       "sha256": "4e26f623d1eb971a20347237a8391282caf63caf7f057d0fc02612f1479febd8"
     },
+    ".claude/agents/deployment-readiness.md": {
+      "ownership": "template",
+      "sha256": "e08e981902801df6264f3e76511d2b0d25ce925aec823cbfc6469799d210ae69"
+    },
+    ".claude/agents/project-onboarding.md": {
+      "ownership": "template",
+      "sha256": "9d0f523810e7b3187ccfa1aacfd8e11b3652280a13c47ee140939fae015f45d8"
+    },
     ".claude/agents/tsp-author.md": {
       "ownership": "template",
       "sha256": "85c42297af40d58d3b4d2a98fe0693e8cf4313b603df5697eb61b2f93e098ae5"
@@ -55,6 +67,10 @@
     ".claude/commands/bootstrap.md": {
       "ownership": "template",
       "sha256": "cbf35aa9c87948aec27cdbd6ccecf402764ae5b35c1ec6a4a0160c6083123b68"
+    },
+    ".claude/commands/deployment-readiness.md": {
+      "ownership": "template",
+      "sha256": "95a592ee796345f2437d17abf5b1f4c5662c27a0a1c426b45a28e3a7d801d941"
     },
     ".claude/commands/doctor.md": {
       "ownership": "template",
@@ -176,6 +192,14 @@
       "ownership": "template",
       "sha256": "90f174a24bee0ae6a55a7da6c2e3d30d8a1c7e21d3c2e4d74ecb76d5571eeca2"
     },
+    ".codex/agents/deployment-readiness.toml": {
+      "ownership": "template",
+      "sha256": "488b5b64a4f8213e5eb1aed29064036642dacb9ff68bb750d535201c586b29ae"
+    },
+    ".codex/agents/project-onboarding.toml": {
+      "ownership": "template",
+      "sha256": "c551aa2ad0cf6338cfce02a8a75576b61ced6c024e5e4a744ab5adf695b1de44"
+    },
     ".codex/agents/tsp-author.toml": {
       "ownership": "template",
       "sha256": "10d98f735a5ab93c23fadffea7fcb733ca6b63b3dde85461059589506f5dab13"
@@ -186,25 +210,35 @@
     },
     "docs/ai/generated/role-packs/contract-reviewer.md": {
       "ownership": "template",
-      "sha256": "6742a919dac13908b3cda2f8aa5d9a2e12b2fb51871ff00f53b70701d29d378c"
+      "sha256": "3d0a2b1e689579112238cdc9e3ec69d720db28ffbdcc70c6e264b428e2f08b5a"
+    },
+    "docs/ai/generated/role-packs/deployment-readiness.md": {
+      "ownership": "template",
+      "sha256": "bdcf61f1c41097e80d127ee201b9fb1d3edb06ba24d374d690d8d0468f8fa985"
+    },
+    "docs/ai/generated/role-packs/project-onboarding.md": {
+      "ownership": "template",
+      "sha256": "08ebe94078e75cf89c8e688856f775c27feb01dc15462ad0e178f4fcded533a8"
     },
     "docs/ai/generated/role-packs/tsp-author.md": {
       "ownership": "template",
-      "sha256": "ad437245765edf7f8464dfc64621b1fd75cd5b4837e40af72bdac8949bf5bdb1"
+      "sha256": "ca30a0f1e7052b7f1fbb03b16b7efb7441141f8b4666fb3b9c7561c5ab2fa36b"
     }
   },
   "generator": "family-core",
   "schema_version": 1,
   "sources": {
     "AGENTS.md": "5043c37340b171610c25f6898058a54b89cee0d28c51373eeb3a5c47d8738e07",
-    "docs/ai/catalog.json": "2d25db6f9bc87046d10bee09db5b3effbd266874101d6108ccfb4a474d7f30c3",
+    "docs/ai/catalog.json": "71111112355e5538e9ac7e2d39c30daa73b08d968afd81ae849adad28673ef96",
     "docs/ai/roles/contract-reviewer.md": "e08b7ab9daabbbcab8a1a641a358f66d01fa44229754aa509303faa7b198e95d",
+    "docs/ai/roles/deployment-readiness.md": "3925007825574dbeaad22857cad7df5fd8be4162b920099b1fe2e397e6938415",
+    "docs/ai/roles/project-onboarding.md": "68557c96640210478253d98f7cc9f7d3d1159e8ad7c0394e61502232f5a1fd1a",
     "docs/ai/roles/tsp-author.md": "0f759da6d71705058bfa9828bac9a0216df416cb439e7d2547e63dd8f7edc318",
     "docs/ai/rules/api-envelope.md": "89e11e34e67ce04de69d2944a0e35f270c13e9f815892574c3b2948cb3ce1db7",
     "docs/ai/rules/auth-contract.md": "3cf624b9f1d58328525757419d7356ccc157ee7d9f3452a385807ac73e4925d2",
     "docs/ai/rules/breaking-changes.md": "2ca8a0d89f4d3c9970ca618ca4fcf58ec2e927fcc164ce911ba7847bd8d5a80e",
     "docs/ai/rules/contract-first.md": "4f2055a6845c939a5763079b81a49b471b06bb8f535c16fcea469b6aba0b2c9f",
-    "docs/ai/rules/deploy.md": "4eb255d7eb46f57cbe0350e8cf090692f1a1a073d276a0ad9b2e2f727b6c82df",
+    "docs/ai/rules/deploy.md": "ca3da0f30a6becea699ea7dc05f43db22364c63ef576eac3c6e83a6b73a7ce3f",
     "docs/ai/rules/endpoint-surface.md": "ba51cb912db2ccb18895b3c89c95c52b453c6190d20de1354e2512587dc27792",
     "docs/ai/rules/environment.md": "3a5b1921cd93c5a4d5a5da24b06a71a15a8e30747865aa6553dbaa3e4e547bac",
     "docs/ai/rules/examples-validation.md": "6953007dfa20ecc0cfe6f2f170a3ae9a9da6899a46a6a3d13235ccc8f81489b2",
@@ -223,6 +257,7 @@
     "docs/ai/rules/workflow.md": "61a3e92e6c9e5d77c50c8975b9d298687ac2de4bb6ba173be798fd216ae469fb",
     "docs/ai/workflows/audit.md": "616bbd0c572eb3b21fd98a02d52b28acb7ae41c5fee232b9a0dc139360b25bd4",
     "docs/ai/workflows/bootstrap.md": "59a08a923cb1002d871c10bab8157c46a835d7ad8aed6bddea247c35ac7c26b1",
+    "docs/ai/workflows/deployment-readiness.md": "98b4c608b08d4dfb63f19b94d18d25e3fbac1fcfbdf7419ed656d71675dc577b",
     "docs/ai/workflows/doctor.md": "3eef4c8e123fa24d33fc237c191618b047113f0f9a7dc035ce2ae4dd71bfa6a8",
     "docs/ai/workflows/handoff.md": "a638b752f64b82ee81852bad27d9210c05c28c4c9ce33711728cdd2765434a0c",
     "docs/ai/workflows/project-onboarding.md": "fbf2f5add7cb8ad71f43dc037f8964cc08eb4edf92421d7eec05fcda12dba542",

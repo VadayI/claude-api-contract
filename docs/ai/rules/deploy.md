@@ -26,7 +26,25 @@ openapi.yml + Dockerfile ──build──► image ──push──► pull ─
 
 ## Readiness gate
 
-`bash scripts/check_ready.sh` must pass before packaging. It verifies: compile + drift + lint + examples + endpoints registry + Prism smoke + breaking + artifact presence + auth endpoints. A contract that fails this gate is not ready for consumers.
+Two gates, both before `docker push` (P11-12, `docs/ai/readiness.md`):
+
+1. **Deployment readiness report.** `docs/deploy/readiness/<profile>.md` for a saved
+   profile with `contract_mode: mock` must show a **pre-deploy** verdict `READY` or
+   `READY_WITH_LIMITATIONS` for the **same revision and config** as the checkout being
+   shipped (identity block: revision, config digest). Missing report, another revision or
+   config, `NOT_VERIFIED` or `NOT_READY` → STOP and run the `deployment-readiness`
+   workflow. After the user started the container on the VPS, the same workflow records
+   the **post-deploy** smoke (`target_smoke`) and resolves the post-deploy verdict.
+2. **Stack gate.** `bash scripts/check_ready.sh` must pass before packaging. It verifies:
+   compile + drift + lint + examples + endpoints registry + Prism smoke + breaking +
+   artifact presence + auth endpoints. Auth endpoints (`/api/v1/auth/login`, `/refresh`,
+   `/token`) are required only for the user-auth profile (`features: auth` in
+   `project.json`, otherwise `User auth:` in `PROJECT.md`; `scripts/check_auth_paths.sh`);
+   an `admin-only` contract passes without them. A contract that fails this gate is not
+   ready for consumers.
+
+**A mock never proves a backend.** Mock readiness says the image serves the contract's
+shapes; backend readiness is the Django project's own profile.
 
 ## Security notes
 

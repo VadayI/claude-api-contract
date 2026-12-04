@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "kind": "contract",
+  "bindings": {
+    "build": {
+      "catalog": "templates/ai/checks/contract.json",
+      "checks": ["contract.typespec-drift"]
+    },
+    "contract_drift": {
+      "catalog": "templates/ai/checks/contract.json",
+      "checks": ["contract.typespec-drift"]
+    },
+    "contract_integrity": {
+      "catalog": "templates/ai/checks/contract.json",
+      "checks": ["contract.production-drift", "contract.adapter-drift", "contract.local-core-drift", "contract.typespec-drift"]
+    },
+    "contract_lint_examples": {
+      "catalog": "templates/ai/checks/contract.json",
+      "checks": ["contract.spectral", "contract.examples"]
+    },
+    "contract_registry": {
+      "catalog": "templates/ai/checks/contract.json",
+      "checks": ["contract.endpoints"]
+    },
+    "full_profile": {
+      "catalog": "templates/ai/checks/contract.json",
+      "checks": ["contract.production-drift", "contract.adapter-drift", "contract.local-core-drift",
+                 "contract.typespec-drift", "contract.spectral", "contract.examples", "contract.breaking",
+                 "contract.prism", "contract.endpoints"]
+    },
+    "mock_image_health": {
+      "catalog": "templates/ai/checks/contract.json",
+      "checks": ["contract.prism"]
+    },
+    "mock_safe_examples": {
+      "catalog": "templates/ai/checks/contract.json",
+      "checks": ["contract.examples"]
+    }
+  }
+}

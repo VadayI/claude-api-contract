@@ -155,7 +155,62 @@
     },
     "deployment": {
       "type": "object",
-      "description": "Saved profiles are validated by the readiness resolver."
+      "description": "Saved deployment profiles by name (lowercase identifier). Run identities (revision, artifact, config, phase) never belong here; the readiness resolver composes them per run (P11-3).",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "target",
+          "exposure",
+          "data",
+          "config_files"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "target": {
+            "type": "string",
+            "enum": [
+              "vps_smoke",
+              "demo",
+              "staging",
+              "live"
+            ]
+          },
+          "exposure": {
+            "type": "string",
+            "enum": [
+              "local",
+              "private",
+              "public"
+            ]
+          },
+          "data": {
+            "type": "string",
+            "enum": [
+              "synthetic",
+              "real",
+              "sensitive"
+            ]
+          },
+          "contract_mode": {
+            "type": "string",
+            "enum": [
+              "artifact",
+              "mock"
+            ]
+          },
+          "config_files": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
     },
     "extensions": {
       "type": "object",

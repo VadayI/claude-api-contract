@@ -12,6 +12,7 @@ Versions are measured versions, not a claim that every older/newer CLI is suppor
 | Reviewer restrictions | Read/Glob/Grep only | Native read-only sandbox | P03 behavioral canary/read probes; restrictions are not equivalent OS isolation |
 | Hooks | Reviewed invocation hook passed P03 | Trusted hook NOT_VERIFIED | No global trust or approval bypass granted |
 | Session continuity (`session_context.py`) | SessionStart prints context (hook trust as above) | AGENTS.md start step | Linux Python 3.13 fixtures: Claude→Codex→Claude records, clone without `.ai-runtime`, parallel records; real session sequence NOT_VERIFIED |
+| Deployment readiness (`readiness_run.py`, P11) | `deployment-readiness` workflow/role and command | `deployment-readiness` skill (generated) | Linux Python 3.13 fixtures: disposable Git project, genuine runner result, report ownership; real target, native Windows and live runtime sessions NOT_VERIFIED (manual acceptance, plan §8) |
 | Nested instructions | Runtime-specific | Root vs nested cwd differs | Preserve explicit rule delivery; do not equate Claude paths with Codex nesting |
 | MCP connections below | NOT_VERIFIED in this change | NOT_VERIFIED in this change | No server installation, download or credential read performed |
 | macOS / WSL launchers | NOT_VERIFIED | NOT_VERIFIED | Linux unit fixtures do not establish those platforms |

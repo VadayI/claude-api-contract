@@ -140,6 +140,17 @@
       "generated_comparisons": [], "ephemeral_outputs": ["dist/", "tsconfig.app.tsbuildinfo", "tsconfig.node.tsbuildinfo"]
     },
     {
+      "id": "react.bundle-secrets", "description": "Build the exact candidate and scan dist/ for secret-named files and narrow secret patterns without printing matches (P11-8).",
+      "argv": ["{python}", "scripts/ai/react_gate.py", "bundle-secrets"],
+      "cwd": ".", "mandatory": true, "timeout_seconds": 900,
+      "prerequisites": ["python", "node", "npm"],
+      "applicability": {"kind": "always"},
+      "expected_artifacts": ["dist/index.html"], "dependencies": [], "allowed_side_effects": ["candidate_export", "evidence"],
+      "network_access": "none", "not_verified_exit_codes": [],
+      "provisioning": [{"id": "npm-ci", "kind": "npm-ci", "dependencies": [], "network": "allowed", "ttl_seconds": 86400, "registry": "https://registry.npmjs.org/"}],
+      "generated_comparisons": [], "ephemeral_outputs": ["dist/", "tsconfig.app.tsbuildinfo", "tsconfig.node.tsbuildinfo"]
+    },
+    {
       "id": "react.e2e", "description": "Supervise loopback Vite, Chromium Playwright journeys, axe assertions, and HTML reporting.",
       "argv": ["{python}", "scripts/ai/react_gate.py", "e2e"], "cwd": ".", "mandatory": true, "timeout_seconds": 1200,
       "prerequisites": ["python", "node", "npm"],

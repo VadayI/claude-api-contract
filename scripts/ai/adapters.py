@@ -134,6 +134,10 @@ def outputs(root: Path) -> dict[str, str]:
             "project-onboarding": "Audit a foreign project that is NOT derived from this template - read-only "
                                   "inventory, controlled export, user-run Docker isolation check and REPORT.md; adapt "
                                   "only through a reviewed apply plan; never open the session inside the target.",
+            # P11-1: gotowość do wdrożenia; agent nigdy nie wdraża ani nie uruchamia docker/ssh sam.
+            "deployment-readiness": "Decide deployment readiness of an exact revision, artifact and config for a "
+                                    "saved profile - plan, ingest the user-run runner result, record shown "
+                                    "manual/target evidence, verdict and report; never deploy, never invent PASS.",
         }.get(name, f"Execute the full project {name} procedure using available capabilities.")
         generated[f".agents/skills/{name}/SKILL.md"] = (
             f"---\nname: {name}\ndescription: {description}\n---\n\n"
