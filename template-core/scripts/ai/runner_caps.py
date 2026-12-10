@@ -139,6 +139,43 @@ def build_run_context(
     return context
 
 
+def contract_repository_kind(root: Path, scaffold_package: str) -> tuple[str, str]:
+    """Classify a contract checkout as derived, upstream scaffold or broken (P12-15).
+
+    Args:
+        root: Candidate checkout or export.
+        scaffold_package: package.json name of the upstream template.
+
+    Returns:
+        ``("derived", "spec_present")`` when ``spec/`` exists;
+        ``("upstream_scaffold", "scaffold")`` only when ``spec/`` and
+        ``docs/project-state/project.json`` are both absent and the package
+        name is the template's; otherwise ``("broken", reason)`` with reason
+        ``derived_spec_missing`` or ``package_identity_unavailable``.
+
+    Side effects:
+        Reads path metadata and package.json only; no writes or subprocesses.
+
+    Business rule (GP §13.3):
+        The scaffold skip never depends on the package name alone — a project
+        state file marks a derived project, which must have a contract.
+    """
+    spec = root / "spec"
+    if spec.is_dir() and not spec.is_symlink():
+        return "derived", "spec_present"
+    state = root / "docs/project-state/project.json"
+    if state.exists() or state.is_symlink():
+        # Projekt pochodny (seed + ci_mode zapisał stan) bez spec/ — bramki nie mogą być pominięte.
+        return "broken", "derived_spec_missing"
+    try:
+        identity = json.loads((root / "package.json").read_text(encoding="utf-8")).get("name")
+    except (OSError, ValueError, AttributeError):
+        return "broken", "package_identity_unavailable"
+    if identity == scaffold_package:
+        return "upstream_scaffold", "scaffold"
+    return "broken", "derived_spec_missing"
+
+
 def evaluate_applicability(
     specification: dict[str, object], root: Path, context: dict[str, object]
 ) -> tuple[str, dict[str, object]]:
@@ -175,17 +212,12 @@ def evaluate_applicability(
             return "APPLICABLE", evidence
         return str(specification.get("missing_status", "NOT_VERIFIED")), evidence
     if kind == "contract_spec":
-        spec = root / "spec"
-        if spec.is_dir() and not spec.is_symlink():
+        repository, reason = contract_repository_kind(root, str(specification.get("scaffold_package")))
+        if repository == "derived":
             return "APPLICABLE", {**evidence, "matched": True, "repository_kind": "derived"}
-        package = root / "package.json"
-        try:
-            identity = json.loads(package.read_text(encoding="utf-8")).get("name")
-        except (OSError, ValueError, AttributeError):
-            return "NOT_VERIFIED", {**evidence, "matched": False, "reason": "package_identity_unavailable"}
-        if identity == specification.get("scaffold_package"):
+        if repository == "upstream_scaffold":
             return "NOT_APPLICABLE", {**evidence, "matched": False, "repository_kind": "upstream_scaffold"}
-        return "NOT_VERIFIED", {**evidence, "matched": False, "reason": "derived_spec_missing"}
+        return "NOT_VERIFIED", {**evidence, "matched": False, "reason": reason}
     if kind == "changed_any":
         prefixes = specification.get("prefixes")
         changed = context.get("changed_files")
@@ -556,3 +588,32 @@ def compare_generated(root: Path, before: dict[str, bytes | None], names: list[s
             record["actual_sha256"] = sha256_bytes(after)
         records.append(record)
     return {"matched": bool(records) and all(item["matched"] for item in records), "files": records}
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Print the contract repository kind for CI guards (P12-15).
+
+    Args: argv for ``contract-kind [--root R] [--scaffold-package NAME]``.
+    Returns: 0 when gates run (derived) or are skipped (upstream scaffold);
+        1 when a derived project lacks its contract or identity is unknown;
+        2 for invalid arguments.
+    Side effects: Prints one JSON line; reads path metadata and package.json.
+    """
+    import argparse
+    import sys
+
+    parser = argparse.ArgumentParser(description=main.__doc__)
+    parser.add_argument("command", choices=("contract-kind",))
+    parser.add_argument("--root", type=Path, default=Path.cwd())
+    parser.add_argument("--scaffold-package", default="claude-api-contract")
+    args = parser.parse_args(argv)
+    if sys.version_info < (3, 13):
+        parser.error("Python 3.13+ is required")
+    repository, reason = contract_repository_kind(args.root, args.scaffold_package)
+    gates = {"derived": "run", "upstream_scaffold": "skip"}.get(repository, "fail")
+    print(json.dumps({"repository_kind": repository, "reason": reason, "gates": gates}))
+    return 1 if gates == "fail" else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

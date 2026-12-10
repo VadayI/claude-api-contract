@@ -82,7 +82,7 @@ python scripts/ai/readiness_run.py report --run <run>
 | Source | Producer | Accepted when |
 |---|---|---|
 | `runner` | `ingest-runner` | the result validates against `check-result.schema.json`, `candidate.commit` equals the revision (and `candidate.tree` the `git-tree` artifact), its `catalog_id` and catalog SHA-256 match a catalog named in the stack bindings; a rule is PASS only when every bound check is PASS, FAIL when any is FAIL, otherwise NOT_VERIFIED (also for a bound NOT_APPLICABLE check). `observed_at` is the result's `finished_at`; `local`/`github` names the stored copy. |
-| `manual` | `add-evidence` | a reviewed note under `docs/deploy/evidence/` or `.ai-runtime/readiness/`, UTF-8 text up to 64 KiB, no secret path and no secret pattern (the refusal names the pattern code and line, never the match). `--recorded-by` names the role. |
+| `manual` | `add-evidence` | a reviewed note under `docs/deploy/evidence/` or `.ai-runtime/readiness/`, UTF-8 text up to 64 KiB, no secret path and no secret pattern (the refusal names the pattern code and line, never the match). `--recorded-by` names the role. The record pins the note's SHA-256 (`note_sha256`, P12-16): at `verdict` a changed, moved or deleted note gives NOT_VERIFIED `note_changed`, and a record written before P12 (no digest) gives NOT_VERIFIED `note_unpinned`. Re-record the note with `add-evidence`. |
 | `target` | `add-evidence` | as `manual`, for output of a command the user ran on the target with its real environment (Django `check --deploy`, database check, TLS, target smoke). Without host access the rule stays NOT_VERIFIED with the commands. |
 | `derived` | resolver | only `predeploy_verdict` in post-deploy runs. |
 
@@ -91,6 +91,15 @@ rules to runner check IDs of a check catalog; the file belongs to the stack (or,
 for `kind: adopted`, to the project). Validation fails on an unknown rule, a rule
 that does not accept `runner` proof and a check ID missing from the named
 catalog. Bind only checks expected to run for the profile.
+
+Bindings version 2 (P12-16) may add `target_commands`: for a rule that accepts
+`manual` or `target` proof, the stack's own commands for bash (`sh`) and
+PowerShell (`ps1`), for example Django `check --deploy`, a `curl` health check
+or the contract Prism smoke. `plan` writes them into `commands.sh` /
+`commands.ps1` under that rule as commented steps (`#   > …`) with
+`<PLACEHOLDERS>`; nothing runs them automatically, and the user records the
+non-secret output with `add-evidence`. A version 1 file with `target_commands`,
+an unknown rule or a runner-only rule fails validation.
 
 The resolver checks binding and freshness, **not truth**: manual and target
 evidence is self-reported. The report marks it separately from runner proof.

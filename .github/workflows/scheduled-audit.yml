@@ -42,6 +42,11 @@ jobs:
           node-version: '22'
           cache: 'npm'
 
+      - name: Setup Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
       # --- STUB / TODO інвентар (інформативно) ---
       - name: STUB / TODO inventory
         run: |
@@ -76,9 +81,18 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       # --- gate-health: падає, якщо контракт червоний на main ---
+      # P12-15: to samo rozpoznanie co runner_caps i contract-ci (nie sama nazwa pakietu).
       - name: Gate health
         run: |
-          if [ -d spec ]; then
+          set +e
+          STATE="$(python scripts/ai/runner_caps.py contract-kind --root .)"
+          RC=$?
+          set -e
+          if [ "$RC" -ne 0 ]; then
+            echo "::error::Contract gates cannot run: $STATE"
+            exit 1
+          fi
+          if echo "$STATE" | grep -q '"gates": "run"'; then
             npm ci
             npm run validate
             npm run breaking
@@ -86,5 +100,5 @@ jobs:
             echo "validate + breaking: passed ✓" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "## Gate health" >> "$GITHUB_STEP_SUMMARY"
-            echo "No spec/ — contract gates skipped (template scaffold)." >> "$GITHUB_STEP_SUMMARY"
+            echo "No spec/ and no project state — contract gates skipped (template scaffold)." >> "$GITHUB_STEP_SUMMARY"
           fi

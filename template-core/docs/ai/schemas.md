@@ -55,7 +55,11 @@ Readiness documents (P11): `readiness-evidence.schema.json` (records bound to on
 run profile and catalog), `readiness-verdict.schema.json` (verdict v2) and
 `readiness-bindings.schema.json` (stack-owned map from rule IDs to runner check
 IDs). The bundled vocabulary has no `number` type, so timestamps are integer
-Unix seconds; absent facts are omitted rather than `null`.
+Unix seconds; absent facts are omitted rather than `null`. P12-16 adds the
+optional record field `note_sha256` (older records are still read and resolve
+to NOT_VERIFIED `note_unpinned`), the verdict reasons `note_unpinned` and
+`note_changed`, and bindings version 2 with optional `target_commands`
+(version 1 is still accepted).
 
 ## Instruction catalog
 
@@ -66,6 +70,16 @@ and dependency closure. A dependency pointing to a coordinator-only rule does
 not make that rule mandatory for a worker (D02). Cyclic worker references are
 allowed only when all referenced worker rules are delivered. Legacy inventory
 and hidden-rule metadata remain available for the broader P12 migration.
+
+Catalog version 2 (P12-3; version 1 is still read and generates the same
+output as before) adds: rule `paths` (globs for path-scoped Claude rules) and
+`core` (the shared D21 core that every role receives); role `description`,
+`effort` (required in v2), `model`, `model_decision` (required with `fable`),
+`tools_extra` and `color` (D25.1 set); top-level `budgets.role_pack_kb`,
+`workflow_meta` (`entry: command|skill`, `model`, `description` for a workflow
+ID) and `skills` (knowledge skill ID → `docs/ai/skills/<id>/SKILL.md`). In v2
+the core rules join every role's dependency closure, and skill sources must
+exist. A v1 catalog that uses any v2 field fails.
 
 The supported vocabulary is `type`, `const`, `enum`, `required`, `properties`,
 `additionalProperties`, `items`, `minItems`, `maxItems`, `uniqueItems`,

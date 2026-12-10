@@ -183,7 +183,8 @@ def catalog_links(catalog: dict, root: Path) -> None:
         missing files, unsafe paths or incomplete role dependency closure.
     Side effects: Filesystem metadata reads only; no writes, database or network.
     Cyclic dependencies require full closure. Coordinator-only rules are not
-    inherited by workers through links in shared rules (D02).
+    inherited by workers through links in shared rules (D02). In v2 catalogs the
+    core rules belong to every role, and knowledge skill sources must exist.
     """
     rules = {rule["id"]: rule for rule in catalog["rules"]}
     if len(rules) != len(catalog["rules"]):
@@ -192,6 +193,7 @@ def catalog_links(catalog: dict, root: Path) -> None:
     paths = [rule["path"] for rule in rules.values()]
     paths += [role["path"] for role in roles.values()]
     paths += list(catalog["workflows"].values())
+    paths += list(catalog.get("skills", {}).values())
     for name in paths:
         safe_name(name)
         if not contained(root, name).is_file():
@@ -202,8 +204,10 @@ def catalog_links(catalog: dict, root: Path) -> None:
         for field in ("explicit_consumers", "declared_consumers"):
             if set(rule[field]) - roles.keys():
                 raise ValueError(f"Unknown consumer: {rule['id']}")
+    # P12-3: w v2 reguły rdzenia (core) należą do każdej roli (D21).
+    core = {rule_id for rule_id, rule in rules.items() if rule.get("core")}
     for name, role in roles.items():
-        selected = set(role["rules"])
+        selected = set(role["rules"]) | core
         if selected - rules.keys():
             raise ValueError(f"Unknown role rule: {name}")
         missing = {dependency for rule in selected for dependency in rules[rule]["dependencies"]

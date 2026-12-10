@@ -228,10 +228,12 @@ def load_bindings(path: Path, root: Path, kind: str, catalog_path: Path = readin
     Args: path is ``templates/ai/readiness-bindings.json`` (or a project copy);
         root resolves the named check catalogs; kind is the project's kind;
         catalog_path is the readiness catalog.
-    Returns: ``{"bindings": {...}, "catalogs": {path: check_catalog(...)}}``.
+    Returns: ``{"bindings": {...}, "catalogs": {path: check_catalog(...)},
+        "target_commands": {...}}`` (the last is empty for version 1).
     Raises: ValueError for schema errors, another kind, an unknown readiness
-        rule, a rule without ``runner`` among its proof sources, or a check ID
-        absent from the named check catalog.
+        rule, a rule without ``runner`` among its proof sources, a check ID
+        absent from the named check catalog, ``target_commands`` in a version 1
+        file, or target commands for a rule without manual/target proof.
     Side effects: Reads the bindings, the readiness catalog and check catalogs.
     """
     document = load_json(path)
@@ -250,7 +252,18 @@ def load_bindings(path: Path, root: Path, kind: str, catalog_path: Path = readin
         unknown = sorted(set(binding["checks"]) - catalogs[binding["catalog"]]["checks"])
         if unknown:
             raise ValueError(f"Unknown check IDs for {rule_id}: {unknown}")
-    return {"bindings": document["bindings"], "catalogs": catalogs}
+    commands = document.get("target_commands", {})
+    if commands and document["schema_version"] != 2:
+        raise ValueError("target_commands require readiness bindings schema_version 2")
+    for rule_id, entry in sorted(commands.items()):
+        if rule_id not in rules:
+            raise ValueError(f"Unknown readiness rule in target_commands: {rule_id}")
+        if not set(rules[rule_id]["proof"]["sources"]) & set(MANUAL_SOURCES):
+            raise ValueError(f"target_commands need a manual/target rule: {rule_id}")
+        for line in (*entry.get("sh", []), *entry.get("ps1", [])):
+            if "\n" in line or "\r" in line:
+                raise ValueError(f"Target command must be one line: {rule_id}")
+    return {"bindings": document["bindings"], "catalogs": catalogs, "target_commands": commands}
 
 
 def load_result(path: Path) -> tuple[dict, bytes]:
@@ -364,13 +377,15 @@ def note_path(root: Path, name: str) -> tuple[str, bytes]:
 
 
 def manual_record(profile: dict, rule: dict, *, status: str, source: str, evidence: str,
-                  recorded_by: str, observed_at: int, catalog_digest: str) -> dict:
+                  recorded_by: str, observed_at: int, catalog_digest: str,
+                  note_sha256: str | None = None) -> dict:
     """Build one manual or target evidence record for the run profile.
 
     Args: profile is the run profile; rule is its checklist row; status is the
         user-confirmed outcome; source is ``manual`` or ``target``; evidence is
         an accepted note path; recorded_by is the recording role; observed_at
-        is whole Unix seconds; catalog_digest is the readiness catalog digest.
+        is whole Unix seconds; catalog_digest is the readiness catalog digest;
+        note_sha256 pins the note bytes (P12-16; the verdict re-checks it).
     Returns: An evidence record (schema ``readiness-evidence``).
     Raises: ValueError for runner/derived sources, a source the rule does not
         accept, an unknown status or role, or a non-integer time.
@@ -388,10 +403,32 @@ def manual_record(profile: dict, rule: dict, *, status: str, source: str, eviden
         raise ValueError("recorded_by must be a role name such as deployment-readiness")
     if type(observed_at) is not int or observed_at < 0:
         raise ValueError("observed_at must be whole Unix seconds")
-    return {"id": rule["id"], "status": status, "source": source, "artifact": profile["artifact"],
-            "config": profile["config"], "phase": profile["phase"], "revision": profile["revision"],
-            "profile_digest": readiness.profile_digest(profile), "catalog_digest": catalog_digest,
-            "observed_at": observed_at, "evidence": evidence, "recorded_by": recorded_by}
+    record = {"id": rule["id"], "status": status, "source": source, "artifact": profile["artifact"],
+              "config": profile["config"], "phase": profile["phase"], "revision": profile["revision"],
+              "profile_digest": readiness.profile_digest(profile), "catalog_digest": catalog_digest,
+              "observed_at": observed_at, "evidence": evidence, "recorded_by": recorded_by}
+    if note_sha256 is not None:
+        record["note_sha256"] = note_sha256
+    return record
+
+
+def note_digests(root: Path, records: list[dict]) -> dict[str, str | None]:
+    """Current SHA-256 of every manual/target note named by the records (P12-16).
+
+    Args: root is the project; records are evidence records.
+    Returns: Note path mapped to its digest, or None when the note is missing,
+        moved outside the evidence roots, oversized or now contains a secret.
+    Side effects: Bounded reads of the named notes only.
+    """
+    digests: dict[str, str | None] = {}
+    for record in records:
+        if record.get("source") not in MANUAL_SOURCES or record.get("evidence") in digests:
+            continue
+        try:
+            digests[record["evidence"]] = sha256_bytes(note_path(root, record["evidence"])[1])
+        except (OSError, ValueError):
+            digests[record["evidence"]] = None
+    return digests
 
 
 def merge_records(existing: list[dict], new: list[dict]) -> tuple[list[dict], list[str]]:

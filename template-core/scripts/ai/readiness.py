@@ -41,7 +41,10 @@ SAVED_FIELDS = {"target", "exposure", "data", "contract_mode", "config_files", "
 RULE_FIELDS = {"id", "description", "when", "unless", "mandatory", "severity", "proof", "ttl_seconds"}
 RECORD_REQUIRED = {"id", "status", "source", "artifact", "config", "phase", "revision",
                    "profile_digest", "catalog_digest", "observed_at", "evidence"}
-RECORD_OPTIONAL = {"recorded_by"}
+RECORD_OPTIONAL = {"recorded_by", "note_sha256"}
+# P12-16: rekordy manual/target przypinają treść notatki; brak lub zmiana — NOT_VERIFIED.
+NOTE_SOURCES = ("manual", "target")
+SHA256 = re.compile(r"^[0-9a-f]{64}$")
 VERDICTS = ("READY", "READY_WITH_LIMITATIONS", "NOT_READY", "NOT_VERIFIED")
 ENUMS = {"stage": STAGES, "target": TARGETS, "kind": KINDS, "exposure": EXPOSURES,
          "data": DATA, "phase": PHASES}
@@ -340,6 +343,8 @@ def check_record(record: object, derived: set[str]) -> None:
         raise ValueError("Invalid evidence author")
     if unsafe_path(record["evidence"]):
         raise ValueError("Evidence requires a sanitized relative non-secret path")
+    if "note_sha256" in record and (not isinstance(record["note_sha256"], str) or not SHA256.fullmatch(record["note_sha256"])):
+        raise ValueError("Invalid evidence note digest")
 
 
 def finite(value: object) -> bool:
@@ -388,13 +393,17 @@ def predeploy_status(profile: dict, predeploy: object, current: float, ttl: int,
 
 
 def verdict(profile: dict, evidence: list[dict], *, predeploy: dict | None = None,
-            now: float | None = None, catalog_path: Path = CATALOG) -> dict:
+            now: float | None = None, catalog_path: Path = CATALOG,
+            notes: dict[str, str | None] | None = None) -> dict:
     """Aggregate exact-profile evidence without converting missing proof to PASS.
 
     Args: profile identifies revision/artifact/config/stage/target/phase; evidence
         contains ID, status, source, bindings, timestamp and a sanitized relative
         evidence path; predeploy is the pre-deploy verdict for post-deploy runs;
-        now is Unix time (current time by default); catalog_path selects rules.
+        now is Unix time (current time by default); catalog_path selects rules;
+        notes maps manual/target note paths to their current SHA-256 (None when
+        unreadable) — when given, a record without ``note_sha256`` or with a
+        different digest is NOT_VERIFIED (P12-16); None skips the note check.
     Returns: Verdict v2 with the evaluation time (whole Unix seconds), digests,
         per-check status and reason, the source/evidence/expiry when a record was
         supplied, and the deployment-not-performed marker.
@@ -442,6 +451,11 @@ def verdict(profile: dict, evidence: list[dict], *, predeploy: dict | None = Non
                 status, reason = "NOT_VERIFIED", "source"
             elif not fresh(record["observed_at"], current, row["ttl_seconds"]):
                 status, reason = "NOT_VERIFIED", "stale"
+            elif notes is not None and record["source"] in NOTE_SOURCES and "note_sha256" not in record:
+                status, reason = "NOT_VERIFIED", "note_unpinned"
+            elif (notes is not None and record["source"] in NOTE_SOURCES
+                  and notes.get(record["evidence"]) != record["note_sha256"]):
+                status, reason = "NOT_VERIFIED", "note_changed"
             else:
                 status, reason = record["status"], "evidence"
         if row["mandatory"] and status == "NOT_APPLICABLE":

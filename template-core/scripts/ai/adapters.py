@@ -142,8 +142,9 @@ def check_v2(catalog: dict) -> None:
             raise ValueError(f"Knowledge skill collides with workflow: {name}")
     reachable = {rule_id for role in catalog["roles"].values() for rule_id in role["rules"]}
     for rule in rules.values():
-        if rule["scope"] not in COORDINATOR and not rule.get("core") and rule["id"] not in reachable:
-            raise ValueError(f"Rule unreachable by any role or core (D21): {rule['id']}")
+        # P12-6: reguła path-scoped jest osiągalna przez Claude nawet bez roli (wskaźnik w roli — opcjonalny).
+        if rule["scope"] not in COORDINATOR and not rule.get("core") and not rule.get("paths") and rule["id"] not in reachable:
+            raise ValueError(f"Rule unreachable by any role, core or path scope (D21): {rule['id']}")
 
 
 def glob_regex(pattern: str) -> re.Pattern:

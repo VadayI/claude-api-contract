@@ -26,7 +26,7 @@ Bash on Linux / macOS / WSL2 Ubuntu — the **tested/recommended** path. Native 
 
 | Requirement | Expected | Check |
 |---|---|---|
-| Plugins baseline | `superpowers@superpowers-marketplace`, `github@claude-plugins-official`, `context7@claude-plugins-official`, `family-core@claude-family-marketplace` (auto-enabled in `.claude/settings.json`; the family marketplace auto-registers via `extraKnownMarketplaces`) | `local CLI/official-docs fallback` vs `enabledPlugins` |
+| Plugins baseline | `github@claude-plugins-official`, `context7@claude-plugins-official` (committed in `.claude/settings.json` `enabledPlugins`, ADR 0012). `superpowers` and other workflow plugins are personal (user settings), never committed. The pinned `.mcp.json` servers are an alternative to a plugin, never both | `/plugins` compares installed plugins with `enabledPlugins` |
 | `GITHUB_PERSONAL_ACCESS_TOKEN` | set (push/PR/release) | `[ -n "$GITHUB_PERSONAL_ACCESS_TOKEN" ]` (never print) |
 | `CONTEXT7_API_KEY` | set (doc lookups) | `[ -n "$CONTEXT7_API_KEY" ]` (never print) |
 | GitHub auth & repo | authenticated; repo reachable (fine-grained PAT: Contents RW, Metadata RO, Pull requests RW, Workflows RW, Administration RW) | `gh auth status`; `gh repo view <owner>/<repo>` |
