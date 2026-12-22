@@ -97,6 +97,37 @@ class SchemaTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Duplicate"):
             schema.catalog_links(catalog, self.root)
 
+    def test_catalog_v2_core_closure_fields_and_skill_sources(self):
+        """P12-3: v2 core rules close every role; unknown enums and missing skills fail."""
+        (self.root / "rule.md").write_text("Full rule\n", encoding="utf-8")
+        catalog = {"schema_version": 2, "rules": [
+            {"id": "first", "path": "rule.md", "scope": "role", "dependencies": ["base"],
+             "explicit_consumers": [], "declared_consumers": [], "paths": ["src/**/*.py"]},
+            {"id": "base", "path": "rule.md", "scope": "all", "dependencies": [],
+             "explicit_consumers": [], "declared_consumers": [], "core": True}],
+            "roles": {"worker": {"path": "rule.md", "rules": ["first"], "delivery": "role-pack",
+                                 "effort": "medium", "color": "blue", "tools_extra": ["WebSearch"]}},
+            "workflows": {"orchestrate": "rule.md"}, "budgets": {"role_pack_kb": 31},
+            "workflow_meta": {}, "skills": {"lint": "rule.md"}}
+        schema.validate(catalog, self.catalog_schema)
+        schema.catalog_links(catalog, self.root)
+        for field, value in (("effort", "extreme"), ("color", "gray"), ("model", "gpt")):
+            broken = copy.deepcopy(catalog)
+            broken["roles"]["worker"][field] = value
+            with self.assertRaisesRegex(ValueError, "unknown value"):
+                schema.validate(broken, self.catalog_schema)
+        broken = copy.deepcopy(catalog)
+        broken["schema_version"] = 3
+        with self.assertRaisesRegex(ValueError, "unknown value"):
+            schema.validate(broken, self.catalog_schema)
+        catalog["skills"]["lint"] = "missing.md"
+        with self.assertRaisesRegex(ValueError, "Missing catalog source"):
+            schema.catalog_links(catalog, self.root)
+        catalog["skills"] = {}
+        catalog["rules"][1]["core"] = False
+        with self.assertRaisesRegex(ValueError, "closure"):
+            schema.catalog_links(catalog, self.root)
+
     def test_unknown_feature_and_altered_legacy_floor(self):
         """Capabilities and historical check floors cannot be silently weakened."""
         import readiness

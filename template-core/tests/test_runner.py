@@ -853,6 +853,38 @@ class RunnerTests(unittest.TestCase):
         (root / "spec").mkdir()
         self.assertEqual(runner_caps.evaluate_applicability(rule, root, {})[0], "APPLICABLE")
 
+    def test_contract_scaffold_skip_needs_more_than_package_name(self):
+        """P12-15: project state marks a derived project; only a bare scaffold skips gates.
+
+        Args: self owns the fixture. Returns: None. Raises: AssertionError when a
+        derived project without spec/ could inherit the scaffold skip.
+        Side effects: Temporary fixture files; the CLI runs in a subprocess.
+        """
+        root = Path(self.temp.name) / "contract kinds"
+        root.mkdir()
+        rule = {"kind": "contract_spec", "scaffold_package": "claude-api-contract"}
+        (root / "package.json").write_text('{"name":"claude-api-contract"}', encoding="utf-8")
+        state = root / "docs/project-state/project.json"
+        state.parent.mkdir(parents=True)
+        state.write_text("{}", encoding="utf-8")
+        status, evidence = runner_caps.evaluate_applicability(rule, root, {})
+        self.assertEqual((status, evidence["reason"]), ("NOT_VERIFIED", "derived_spec_missing"))
+        script = Path(runner_caps.__file__)
+        cli = lambda: subprocess.run([sys.executable, str(script), "contract-kind", "--root", str(root)],
+                                     capture_output=True, text=True, check=False)
+        result = cli()
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(json.loads(result.stdout)["gates"], "fail")
+        state.unlink()
+        result = cli()
+        self.assertEqual((result.returncode, json.loads(result.stdout)["gates"]), (0, "skip"))
+        (root / "spec").mkdir()
+        result = cli()
+        self.assertEqual((result.returncode, json.loads(result.stdout)["repository_kind"]), (0, "derived"))
+        (root / "spec").rmdir()
+        (root / "package.json").write_text("not json", encoding="utf-8")
+        self.assertEqual(json.loads(cli().stdout)["reason"], "package_identity_unavailable")
+
     def test_private_node_provisioning_and_generated_comparison(self):
         """Record private content-bound npm provisioning and exact artifact drift.
 

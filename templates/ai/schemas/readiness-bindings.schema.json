@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Readiness bindings of a stack",
-  "description": "Stack-owned map from readiness rule IDs to runner check IDs (P11-8). A rule passes only when every bound check passes in the exact-revision runner result.",
+  "description": "Stack-owned map from readiness rule IDs to runner check IDs (P11-8). A rule passes only when every bound check passes in the exact-revision runner result. Version 2 (P12-16) adds optional target_commands: stack commands per manual/target rule, rendered as commented steps in commands.sh/commands.ps1.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -12,7 +12,10 @@
   "properties": {
     "schema_version": {
       "type": "integer",
-      "const": 1
+      "enum": [
+        1,
+        2
+      ]
     },
     "kind": {
       "type": "string",
@@ -45,6 +48,33 @@
             "items": {
               "type": "string",
               "pattern": "^[a-z][a-z0-9.-]*$"
+            }
+          }
+        }
+      }
+    },
+    "target_commands": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "properties": {
+          "sh": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "ps1": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
             }
           }
         }

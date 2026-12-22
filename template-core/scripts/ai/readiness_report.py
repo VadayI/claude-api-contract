@@ -198,6 +198,9 @@ def block_not_verified(context: dict) -> str:
     for phase, check, rule in found:
         hint = rule.get("proof", {}).get("hint", "")
         sources = "/".join(rule.get("proof", {}).get("sources", []))
+        if check["reason"] in ("note_unpinned", "note_changed"):
+            # P12-16: notatka zmieniona lub zapis bez skrótu — trzeba zapisać dowód ponownie.
+            hint = "re-record the evidence note with add-evidence (its SHA-256 is pinned at recording). " + hint
         lines.append(f"- {PHASE_TITLES[phase]}: `{check['id']}` ({check['reason']}; accepts {sources}) — {hint}")
     for phase in PHASE_TITLES:
         loaded = context["phases"].get(phase)

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Readiness evidence records",
-  "description": "Records bound to one run profile and catalog (P11). Paths are relative and non-secret; the resolver additionally rejects unsafe paths and derived requirements.",
+  "description": "Records bound to one run profile and catalog (P11). Paths are relative and non-secret; the resolver additionally rejects unsafe paths and derived requirements. P12-16: manual/target records carry note_sha256; a missing or changed note digest makes the rule NOT_VERIFIED.",
   "type": "array",
   "items": {
     "type": "object",
@@ -79,6 +79,10 @@
       "recorded_by": {
         "type": "string",
         "minLength": 1
+      },
+      "note_sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
       }
     }
   }

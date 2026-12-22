@@ -1274,6 +1274,31 @@
     "tests/test_check_auth_paths.py": {
       "ownership": "template"
     }
+,
+    "scripts/ai/model_policy.py": {
+      "ownership": "template"
+    },
+    "template-core/scripts/ai/model_policy.py": {
+      "ownership": "template"
+    },
+    "template-core/tests/test_adapters_v2.py": {
+      "ownership": "template"
+    },
+    "template-core/tests/test_model_policy.py": {
+      "ownership": "template"
+    },
+    "docs/ai/decisions/0004-model-effort-policy.md": {
+      "ownership": "template"
+    },
+    "template-core/docs/ai/decisions/0004-model-effort-policy.md": {
+      "ownership": "template"
+    },
+    "docs/decisions/0012-plugin-mcp-baseline.md": {
+      "ownership": "template"
+    },
+    "docs/ai/model-effort.md": {
+      "ownership": "template"
+    }
   },
   "schema_version": 1
 }

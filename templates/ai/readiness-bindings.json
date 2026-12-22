@@ -1,6 +1,23 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "kind": "contract",
+  "target_commands": {
+    "mock_image_health": {
+      "sh": ["bash scripts/check_mock.sh",
+             "curl -fsS -o /dev/null -w '%{http_code}\\n' http://<MOCK_HOST>:<MOCK_PORT>/<ANY_GET_PATH>"],
+      "ps1": ["& 'C:\\Program Files\\Git\\bin\\bash.exe' scripts/check_mock.sh",
+              "(Invoke-WebRequest -UseBasicParsing http://<MOCK_HOST>:<MOCK_PORT>/<ANY_GET_PATH>).StatusCode"]
+    },
+    "consumer_artifact": {
+      "sh": ["curl -fsSL <RAW_OPENAPI_URL_AT_TAG> | sha256sum", "sha256sum openapi.yml"],
+      "ps1": ["Invoke-WebRequest -UseBasicParsing <RAW_OPENAPI_URL_AT_TAG> -OutFile openapi.consumer.yml; Get-FileHash openapi.consumer.yml -Algorithm SHA256",
+              "Get-FileHash openapi.yml -Algorithm SHA256"]
+    },
+    "target_smoke": {
+      "sh": ["curl -fsS -o /dev/null -w '%{http_code}\\n' http://<MOCK_HOST>:<MOCK_PORT>/<ANY_GET_PATH>"],
+      "ps1": ["(Invoke-WebRequest -UseBasicParsing http://<MOCK_HOST>:<MOCK_PORT>/<ANY_GET_PATH>).StatusCode"]
+    }
+  },
   "bindings": {
     "build": {
       "catalog": "templates/ai/checks/contract.json",

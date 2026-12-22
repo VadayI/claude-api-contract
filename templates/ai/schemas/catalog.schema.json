@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Family instruction catalog v1",
+  "title": "Family instruction catalog v2 (v1 accepted)",
   "type": "object",
   "required": [
     "schema_version",
@@ -12,7 +12,10 @@
   "properties": {
     "schema_version": {
       "type": "integer",
-      "const": 1
+      "enum": [
+        1,
+        2
+      ]
     },
     "phase": {
       "type": "string",
@@ -74,6 +77,18 @@
           "review": {
             "type": "string",
             "minLength": 1
+          },
+          "paths": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "core": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -117,6 +132,54 @@
           },
           "read_only": {
             "type": "boolean"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "effort": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ]
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "haiku",
+              "sonnet",
+              "opus",
+              "fable"
+            ]
+          },
+          "model_decision": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tools_extra": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "red",
+              "blue",
+              "green",
+              "yellow",
+              "purple",
+              "orange",
+              "pink",
+              "cyan"
+            ]
           }
         },
         "required": [
@@ -148,6 +211,53 @@
         "minLength": 1
       },
       "uniqueItems": true
+    },
+    "skills": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "budgets": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "role_pack_kb": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "workflow_meta": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "properties": {
+          "entry": {
+            "type": "string",
+            "enum": [
+              "command",
+              "skill"
+            ]
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "haiku",
+              "sonnet",
+              "opus",
+              "fable"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
     }
   }
 }

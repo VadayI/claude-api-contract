@@ -89,6 +89,8 @@
               "source",
               "stale",
               "mandatory_not_applicable",
+              "note_unpinned",
+              "note_changed",
               "predeploy_missing",
               "predeploy_binding",
               "predeploy_stale",

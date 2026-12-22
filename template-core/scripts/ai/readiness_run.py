@@ -256,6 +256,14 @@ def render_commands(root: Path, identifier: str, meta: dict, profile: dict, rows
         lines.append(f"# {rule} [{level}; {'/'.join(sources)}]: {row['proof']['hint']}")
         if "target" in sources and "manual" not in sources:
             lines.append("#   Run the check on the target with its real environment; paste only non-secret output.")
+        # P12-16: komendy stosu dla reguły — zawsze jako komentarz (użytkownik uruchamia je sam).
+        stack = (loaded or {}).get("target_commands", {}).get(rule, {})
+        key = "sh" if shell == "bash" else "ps1"
+        if stack.get(key):
+            lines.append("#   Stack commands (replace <PLACEHOLDERS>; run them yourself, keep non-secret output):")
+            lines += [f"#   > {command}" for command in stack[key]]
+        elif stack:
+            lines.append(f"#   Stack commands exist only for {'PowerShell' if key == 'sh' else 'bash'}; see the other commands file.")
         note = f"docs/deploy/evidence/{meta['profile_name']}/{rule}.md"
         template = run_tool + ["add-evidence", "--run", identifier, "--rule", rule, "--source", sources[0],
                                "--status", "<PASS|FAIL|NOT_APPLICABLE>", "--note", note,
@@ -337,11 +345,12 @@ def command_add(args: argparse.Namespace) -> dict:
     rows = {row["id"]: row for row in readiness.checklist(profile)}
     if args.rule not in rows:
         raise ValueError(f"{args.rule} is not in this run's checklist")
-    note, _ = rev.note_path(root, args.note)
+    note, data = rev.note_path(root, args.note)
     _, catalog_digest = readiness.load_catalog()
     observed = int(time.time()) if args.now is None else args.now
     record = rev.manual_record(profile, rows[args.rule], status=args.status, source=args.source, evidence=note,
-                               recorded_by=args.recorded_by, observed_at=observed, catalog_digest=catalog_digest)
+                               recorded_by=args.recorded_by, observed_at=observed, catalog_digest=catalog_digest,
+                               note_sha256=rev.sha256_bytes(data))
     merged, replaced = rev.merge_records(load_records(run), [record])
     write_json(run / "evidence.json", merged)
     return {"status": "RECORDED", "run": args.run, "rule": args.rule, "evidence_status": args.status,
@@ -361,7 +370,9 @@ def command_verdict(args: argparse.Namespace) -> dict:
         used = candidate if candidate.is_file() else None
     if used is not None:
         predeploy = load_json(Path(used))
-    result = readiness.verdict(profile, load_records(run), predeploy=predeploy, now=args.now)
+    records = load_records(run)
+    result = readiness.verdict(profile, records, predeploy=predeploy, now=args.now,
+                               notes=rev.note_digests(root, records))
     validate(result, rev.schema_document("readiness-verdict.schema.json"))
     write_json(run / "verdict.json", result)
     counts: dict[str, int] = {}

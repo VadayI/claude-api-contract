@@ -212,6 +212,56 @@ class RunTests(unittest.TestCase):
                             if line and not line.startswith("#")))
         self.assertEqual(json.loads((run / "profile.json").read_text(encoding="utf-8")), summary["profile"])
 
+    def test_note_digest_is_pinned_and_rechecked(self):
+        """P12-16: a changed note or a record without note_sha256 turns the rule NOT_VERIFIED."""
+        pre = self.project.plan()
+        self.assertEqual(self.ingest(pre["run"], self.project.runner_result())[0], 0)
+        self.record_all(pre["run"])
+        code, verdict = self.project.cli("verdict", "--run", pre["run"])
+        self.assertEqual(code, 0, verdict)
+        path = self.root / f".ai-runtime/readiness/{pre['run']}/evidence.json"
+        records = json.loads(path.read_text(encoding="utf-8"))
+        manual = [record for record in records if record["source"] in ("manual", "target")]
+        self.assertTrue(all(len(record["note_sha256"]) == 64 for record in manual))
+        changed, unpinned = manual[0], manual[1]
+        self.project.write(changed["evidence"], "edited after recording\n")
+        for record in records:
+            if record["id"] == unpinned["id"]:
+                record.pop("note_sha256")
+        path.write_text(json.dumps(records), encoding="utf-8")
+        code, verdict = self.project.cli("verdict", "--run", pre["run"])
+        self.assertEqual(code, 2, verdict)
+        self.assertIn({"id": changed["id"], "reason": "note_changed"}, verdict["missing"])
+        self.assertIn({"id": unpinned["id"], "reason": "note_unpinned"}, verdict["missing"])
+        (self.root / changed["evidence"]).unlink()
+        code, verdict = self.project.cli("verdict", "--run", pre["run"])
+        self.assertIn({"id": changed["id"], "reason": "note_changed"}, verdict["missing"])
+
+    def test_target_commands_render_as_comments(self):
+        """P12-16: bindings v2 stack commands appear as commented steps for their shell."""
+        bindings = copy.deepcopy(FULL)
+        bindings["schema_version"] = 2
+        bindings["target_commands"] = {"run_stop": {"sh": ["curl -fsS <BASE_URL>/health"],
+                                                    "ps1": ["Invoke-WebRequest <BASE_URL>/health"]}}
+        project = Project(self, bindings=bindings)
+        run = project.root / project.plan()["dir"]
+        bash = (run / "commands.sh").read_text(encoding="utf-8")
+        powershell = (run / "commands.ps1").read_text(encoding="utf-8")
+        self.assertIn("#   > curl -fsS <BASE_URL>/health", bash)
+        self.assertIn("#   > Invoke-WebRequest <BASE_URL>/health", powershell)
+        self.assertNotIn("Invoke-WebRequest", bash)
+        live = [line for line in bash.splitlines() if line and not line.startswith("#")]
+        self.assertFalse(any("curl" in line for line in live))
+        bindings["schema_version"] = 1
+        code, error = Project(self, bindings=bindings).cli("plan", "--profile", "sandbox", "--phase", "pre_deploy")
+        self.assertEqual(code, 2)
+        self.assertIn("schema_version 2", error)
+        bindings["schema_version"] = 2
+        bindings["target_commands"] = {"contract_integrity": {"sh": ["true"]}}
+        code, error = Project(self, bindings=bindings).cli("plan", "--profile", "sandbox", "--phase", "pre_deploy")
+        self.assertEqual(code, 2)
+        self.assertIn("manual/target", error)
+
     def test_adopted_project_without_bindings_keeps_stack_rule_unverified(self):
         """An adopted project without its own bindings plans; adopted_stack stays NOT_VERIFIED."""
         adopted = {key: value for key, value in PROJECT.items() if key != "contract"}

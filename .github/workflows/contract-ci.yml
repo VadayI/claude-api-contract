@@ -58,35 +58,38 @@ jobs:
           python template-core/scripts/ai/generate_core.py --check
           python scripts/ai/core_sync.py --local-source --check
           python scripts/ai/production.py --check
+          python scripts/ai/model_policy.py --root .
           python -m unittest discover -s tests -p 'test_*.py'
           python -m unittest discover -s template-core/tests -p 'test_*.py'
 
       - name: Install dependencies
         run: npm ci
 
-      # Guard: чи запускати контрактні гейти.
-      #  - spec/ присутній                         → ганяємо 5 гейтів.
-      #  - spec/ відсутній + це апстрим-шаблон      → чистий skip (свіжий
-      #    каркас ще не має контракту). Сигнал — package.json name досі
-      #    "claude-api-contract"; personalize.sh перейменовує пакет на derive,
-      #    тож реальний проєкт НЕ може мовчки успадкувати цей skip.
-      #  - spec/ відсутній у derived-проєкті        → FAIL (fail-closed):
-      #    проєкт, що втратив контракт, має червоніти, а не мовчки зеленіти.
+      # Strażnik: czy uruchamiać bramki kontraktu (P12-15, ta sama reguła co runner_caps).
+      #  - jest spec/                                        → bramki działają.
+      #  - brak spec/ ORAZ brak docs/project-state/project.json
+      #    ORAZ package.json name == "claude-api-contract"   → czysty skip (szkielet upstream).
+      #  - w pozostałych przypadkach (jest project.json lub zmieniona nazwa pakietu)
+      #    → FAIL (fail-closed): projekt pochodny bez kontraktu ma być czerwony.
+      #    Sama nazwa pakietu nie daje już skipu (GP §13.3).
       - name: Detect spec/ (template-state guard)
         id: guard
         run: |
-          if [ -d spec ]; then
+          set +e
+          STATE="$(python scripts/ai/runner_caps.py contract-kind --root .)"
+          RC=$?
+          set -e
+          echo "$STATE"
+          if [ "$RC" -ne 0 ]; then
+            echo "::error::Contract gates cannot run: $STATE. A derived project (docs/project-state/project.json or a renamed package) must have spec/. Restore spec/ (or run the contract pipeline); never merge a contract-less green build."
+            exit 1
+          fi
+          if echo "$STATE" | grep -q '"gates": "run"'; then
             echo "has_spec=true"  >> "$GITHUB_OUTPUT"
             echo "spec/ present — contract gates will run."
           else
-            PKG_NAME="$(node -p "require('./package.json').name" 2>/dev/null || echo '')"
-            if [ "$PKG_NAME" = "claude-api-contract" ]; then
-              echo "has_spec=false" >> "$GITHUB_OUTPUT"
-              echo "::notice::No spec/ and this is the upstream template (package '$PKG_NAME') — contract gates skipped (scaffold only)."
-            else
-              echo "::error::spec/ is missing in a derived project (package '$PKG_NAME'). Contract gates cannot run. Restore spec/ (or run the contract pipeline); never merge a contract-less green build."
-              exit 1
-            fi
+            echo "has_spec=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Upstream template scaffold (no spec/, no project state) — contract gates skipped."
           fi
 
       - name: Install oasdiff (breaking-change gate)

@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import sys
 
-from adapters import outputs, read_source
+from adapters import outputs, pack_report, read_source
 from core_paths import contained, digest
 from core_sync import safe_name, target_root
 from schema import load_json
@@ -55,6 +55,7 @@ def plan(root: Path, import_legacy: bool = False) -> tuple[dict[str, str], list[
     sources.update(item["path"] for item in catalog["rules"])
     sources.update(item["path"] for item in catalog["roles"].values())
     sources.update(catalog["workflows"].values())
+    sources.update(catalog.get("skills", {}).values())
     names = [*generated, MANIFEST]
     if len({name.casefold() for name in names}) != len(names):
         raise ValueError("Case-insensitive generated path collision")
@@ -97,6 +98,9 @@ def main() -> int:
 
     Args: CLI --root, --check/--apply and optional --import-legacy select operation.
     Returns: 0 consistent/planned/applied; 1 conflicts/drift; 2 invalid input.
+        The JSON report also lists role-pack sizes against the catalog budget and
+        D21 warnings (over budget, path globs without matches); warnings never
+        change the exit code.
     Side effects: Apply writes only a fully preflighted set, manifest last. Other
         modes read only; no deletion, database, network, model or trust changes.
     Interrupted generation can be repeated: outputs already equal to the candidate
@@ -114,8 +118,11 @@ def main() -> int:
     try:
         root = target_root(args.root)
         pending, conflicts = plan(root, args.import_legacy)
+        # P12-4/P12-6 (D21): rozmiary pakietów i globy path-scope — tylko ostrzeżenia, bez wpływu na kod wyjścia.
+        packs, warnings = pack_report(root)
         print(json.dumps({"mode": "apply" if args.apply else "check" if args.check else "preview",
-                          "writes": sorted(pending), "conflicts": conflicts}))
+                          "writes": sorted(pending), "conflicts": conflicts,
+                          "packs": packs, "warnings": warnings}))
         if conflicts or (args.check and pending):
             return 1
         if args.apply:

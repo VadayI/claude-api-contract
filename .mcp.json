@@ -1,5 +1,5 @@
 {
-  "_note": "OPTIONAL FALLBACK. Recommended baseline gets github + context7 from the official plugins github@claude-plugins-official + context7@claude-plugins-official (enabledPlugins in .claude/settings.json). Use this .mcp.json only if you prefer the committed MCP-server path; then add 'github','context7' to enabledMcpjsonServers in .claude/settings.json. Do NOT enable both the plugin and this server for the same MCP.",
+  "_note": "OPTIONAL FALLBACK (ADR 0012, D24). The committed baseline gets github + context7 from the official plugins github@claude-plugins-official + context7@claude-plugins-official (enabledPlugins in .claude/settings.json). Use these pinned servers only instead of a plugin: disable that plugin and add the server to enabledMcpjsonServers in your local settings. Never enable both a plugin and this server for the same MCP. Secrets come from the environment (.env, never committed); context7 reads CONTEXT7_API_KEY from env. Pins move only with a template release.",
   "mcpServers": {
     "github": {
       "command": "docker",
@@ -9,7 +9,7 @@
         "--rm",
         "-e",
         "GITHUB_PERSONAL_ACCESS_TOKEN",
-        "ghcr.io/github/github-mcp-server"
+        "ghcr.io/github/github-mcp-server:v2.3.0"
       ],
       "env": {
         "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_PERSONAL_ACCESS_TOKEN}"
@@ -19,11 +19,12 @@
       "command": "npx",
       "args": [
         "-y",
-        "@upstash/context7-mcp",
-        "--api-key",
-        "${CONTEXT7_API_KEY}"
-      ]
+        "@upstash/context7-mcp@4.9.8"
+      ],
+      "env": {
+        "CONTEXT7_API_KEY": "${CONTEXT7_API_KEY}"
+      }
     }
   },
-  "_last_reviewed": "2026-06-06"
+  "_last_reviewed": "2026-12-10"
 }
